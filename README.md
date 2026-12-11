@@ -172,11 +172,11 @@ uv run profit-bi
 
 ```bash
 cp .env.example .env
-# edite SECRET_KEY e, se quiser, OLLAMA_API_KEY
+# edite SECRET_KEY (obrigatório) e, se quiser, OLLAMA_API_KEY
 docker compose up --build
 ```
 
-O app fica em [http://localhost:8000](http://localhost:8000) e o PostgreSQL em `localhost:5432`.
+O app fica em [http://localhost:8000](http://localhost:8000). O Compose sobe PostgreSQL + Redis, aplica as migrations automaticamente e executa a aplicação como usuário non-root. O PostgreSQL escuta apenas em `127.0.0.1:5432`.
 
 ---
 

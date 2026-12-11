@@ -5,14 +5,26 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: profitbi
-      POSTGRES_PASSWORD: profitbi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-profitbi}
       POSTGRES_DB: profitbi
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - profit-bi-db-data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U profitbi -d profitbi"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  redis:
+    image: redis:7-alpine
+    container_name: profit-bi-redis
+    restart: unless-stopped
+    volumes:
+      - profit-bi-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 3s
       retries: 12
@@ -25,19 +37,37 @@ services:
       - "8000:8000"
     environment:
       ENVIRONMENT: production
-      DATABASE_URL: postgresql+psycopg://profitbi:profitbi@db:5432/profitbi
-      SECRET_KEY: ${SECRET_KEY:-dev-insecure-secret-change-me-please-32chars}
+      DATABASE_URL: postgresql+psycopg://profitbi:${POSTGRES_PASSWORD:-profitbi}@db:5432/profitbi
+      SECRET_KEY: ${SECRET_KEY:?Defina SECRET_KEY no .env}
       BASE_URL: ${BASE_URL:-http://localhost:8000}
-      AUTO_CREATE_TABLES: ${AUTO_CREATE_TABLES:-false}
+      AUTO_CREATE_TABLES: "false"
+      REDIS_URL: redis://redis:6379/0
+      TRUST_PROXY_HEADERS: ${TRUST_PROXY_HEADERS:-false}
+      TRUSTED_PROXY_COUNT: ${TRUSTED_PROXY_COUNT:-1}
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-2}
       OLLAMA_API_KEY: ${OLLAMA_API_KEY:-}
       OLLAMA_MODEL: ${OLLAMA_MODEL:-gemma4:31b-cloud}
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-https://ollama.com/v1}
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_healthy
     volumes:
       - profit-bi-app-data:/app/data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 5
 
 volumes:
   profit-bi-db-data:
+  profit-bi-redis-data:
   profit-bi-app-data:

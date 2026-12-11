@@ -7,3 +7,6 @@
 
 # Lockfile gerado: não deve influenciar a barra de linguagens.
 uv.lock linguist-generated
+
+# Entrypoints precisam de LF para funcionar no container Linux.
+*.sh text eol=lf
