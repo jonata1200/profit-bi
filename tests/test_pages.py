@@ -54,6 +54,26 @@ def test_dashboard_pagination(client, monkeypatch):
     assert "Página 2 de 3" in page_two.text
 
 
+def test_settings_rejects_invalid_birth_date(client):
+    assert register_user(client).status_code == 303
+    settings_page = client.get("/dashboard/settings")
+    csrf = csrf_from_html(settings_page.text)
+    response = client.post(
+        "/dashboard/settings",
+        data={
+            "csrf_token": csrf,
+            "name": "Usuário Teste",
+            "phone": "",
+            "date_of_birth": "2020-13-40",
+            "gender": "",
+        },
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+    assert "error=" in response.headers["location"]
+    assert "Data+de+nascimento+inv" in response.headers["location"]
+
+
 def test_settings_page_and_update(client):
     assert register_user(client).status_code == 303
     settings = client.get("/dashboard/settings")

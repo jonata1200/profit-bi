@@ -708,16 +708,27 @@ async def update_settings(
         return RedirectResponse(
             "/dashboard/settings?error=Informe um nome válido.", status_code=303
         )
+    parsed_birthday = None
+    if date_of_birth.strip():
+        try:
+            parsed_birthday = datetime.strptime(
+                date_of_birth.strip(), "%Y-%m-%d"
+            ).date()
+        except ValueError:
+            return RedirectResponse(
+                f"/dashboard/settings?error={quote_plus('Data de nascimento inválida.')}",
+                status_code=303,
+            )
+        if parsed_birthday > datetime.now(UTC).date():
+            return RedirectResponse(
+                f"/dashboard/settings?error={quote_plus('A data de nascimento não pode ser futura.')}",
+                status_code=303,
+            )
+
     user.name = new_name[:120]
     user.phone = phone.strip()[:40] or None
     user.gender = gender.strip()[:40] or None
-    if date_of_birth.strip():
-        try:
-            user.date_of_birth = datetime.strptime(date_of_birth.strip(), "%Y-%m-%d").date()
-        except ValueError:
-            pass
-    else:
-        user.date_of_birth = None
+    user.date_of_birth = parsed_birthday
     db.commit()
     return RedirectResponse(
         "/dashboard/settings?ok=Dados atualizados.", status_code=303
