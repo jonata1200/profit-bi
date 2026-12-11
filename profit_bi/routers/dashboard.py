@@ -267,6 +267,9 @@ async def process_upload(
             kind = str(form.get(f"map_{index}") or "category")
             mapping[column] = kind if kind in COLUMN_TYPES else "category"
 
+        if not any(kind != "ignore" for kind in mapping.values()):
+            raise ETLError("Selecione pelo menos uma coluna para processar.")
+
         rows = apply_mapping(payload.get("rows") or [], mapping)
         if not rows:
             raise ETLError("Nenhuma linha restou após o mapeamento das colunas.")
