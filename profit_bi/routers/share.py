@@ -2,9 +2,11 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
+from sqlalchemy import func, update
 from sqlalchemy.orm import Session
 
 from ..database import get_db
+from ..models import Dashboard
 from ..security import (
     client_ip,
     set_share_cookie,
@@ -64,8 +66,14 @@ def public_dashboard(
         )
 
     view = build_view_for_dashboard(db, dashboard, request.query_params)
-    dashboard.share_view_count = (dashboard.share_view_count or 0) + 1
+    db.execute(
+        update(Dashboard)
+        .where(Dashboard.id == dashboard.id)
+        .values(share_view_count=func.coalesce(Dashboard.share_view_count, 0) + 1)
+        .execution_options(synchronize_session=False)
+    )
     db.commit()
+    db.refresh(dashboard)
 
     return templates.TemplateResponse(
         request,
