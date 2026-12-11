@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 import uuid
-from datetime import UTC, datetime, time
+from datetime import UTC, datetime, time, timedelta
 from urllib.parse import quote_plus
 
 from fastapi import (
@@ -16,7 +16,7 @@ from fastapi import (
     UploadFile,
 )
 from fastapi.responses import RedirectResponse
-from sqlalchemy import insert, select
+from sqlalchemy import func, insert, or_, select, update
 from sqlalchemy.orm import Session, selectinload
 
 from ..config import settings
@@ -69,6 +69,22 @@ def _get_dashboard(db: Session, dataset: Dataset) -> Dashboard | None:
             Dashboard.deleted_at.is_(None),
         )
     )
+
+
+def _recover_stale_generation(db: Session, dashboard: Dashboard) -> Dashboard:
+    """Marca como erro uma geração que ficou presa além do timeout."""
+    if dashboard.status != "processing" or dashboard.updated_at is None:
+        return dashboard
+
+    updated_at = dashboard.updated_at
+    if updated_at.tzinfo is None:
+        updated_at = updated_at.replace(tzinfo=UTC)
+    cutoff = datetime.now(UTC) - timedelta(seconds=settings.ai_generation_timeout_seconds)
+    if updated_at < cutoff:
+        dashboard.status = "error"
+        dashboard.error_log = "A geração anterior expirou. Tente novamente."
+        db.commit()
+    return dashboard
 
 
 def _clean_color(value: str | None, fallback: str) -> str:
@@ -345,6 +361,8 @@ def bi_page(
         # deixar a página em polling infinito.
         background_tasks.add_task(build_dashboard_from_dataset, str(dashboard.id))
 
+    dashboard = _recover_stale_generation(db, dashboard)
+
     if dashboard.status in {"pending", "processing"}:
         return templates.TemplateResponse(
             request,
@@ -416,9 +434,23 @@ async def generate_dashboard(
             status_code=303,
         )
 
-    dashboard.status = "pending"
-    dashboard.error_log = None
+    cutoff = datetime.now(UTC) - timedelta(seconds=settings.ai_generation_timeout_seconds)
+    locked = db.execute(
+        update(Dashboard)
+        .where(
+            Dashboard.id == dashboard.id,
+            or_(Dashboard.status != "processing", Dashboard.updated_at < cutoff),
+        )
+        .values(status="pending", error_log=None, updated_at=func.now())
+        .execution_options(synchronize_session=False)
+    )
     db.commit()
+    if locked.rowcount == 0:
+        return RedirectResponse(
+            f"/dashboard/bi/{dataset.id}?error={quote_plus('Já existe uma geração em andamento.')}",
+            status_code=303,
+        )
+
     background_tasks.add_task(build_dashboard_from_dataset, str(dashboard.id))
     return RedirectResponse(f"/dashboard/bi/{dataset.id}", status_code=303)
 
@@ -435,6 +467,7 @@ def generation_status(
     dashboard = _get_dashboard(db, dataset)
     if dashboard is None:
         raise HTTPException(status_code=404, detail="Dashboard não encontrado.")
+    dashboard = _recover_stale_generation(db, dashboard)
 
     if dashboard.status == "ready":
         response = templates.TemplateResponse(

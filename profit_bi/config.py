@@ -56,6 +56,9 @@ class Settings(BaseSettings):
     ollama_api_key: str | None = None
     ollama_model: str = "gemma4:31b-cloud"
     ollama_base_url: str = "https://ollama.com/v1"
+    ai_request_timeout_seconds: int = 120
+    ai_max_retries: int = 1
+    ai_generation_timeout_seconds: int = 300
 
     # Google OAuth (pré-configurado para a próxima fase)
     google_client_id: str | None = None

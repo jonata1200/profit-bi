@@ -4,9 +4,10 @@ import json
 import logging
 import re
 import uuid
+from datetime import UTC, datetime, timedelta
 
 from openai import OpenAI
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, or_, select, update
 
 from ..config import settings
 from ..database import SessionLocal
@@ -270,7 +271,12 @@ Formato JSON:
 }}"""
 
     try:
-        client = OpenAI(api_key=settings.ollama_api_key, base_url=settings.ollama_base_url)
+        client = OpenAI(
+            api_key=settings.ollama_api_key,
+            base_url=settings.ollama_base_url,
+            timeout=settings.ai_request_timeout_seconds,
+            max_retries=settings.ai_max_retries,
+        )
         response = client.chat.completions.create(
             model=settings.ollama_model,
             messages=[
@@ -315,13 +321,27 @@ def build_dashboard_from_dataset(dashboard_id: str) -> None:
     dashboard_uuid = uuid.UUID(str(dashboard_id))
     db = SessionLocal()
     try:
-        dashboard = db.get(Dashboard, dashboard_uuid)
-        if dashboard is None or dashboard.deleted_at is not None:
+        cutoff = datetime.now(UTC) - timedelta(
+            seconds=settings.ai_generation_timeout_seconds
+        )
+        locked = db.execute(
+            update(Dashboard)
+            .where(
+                Dashboard.id == dashboard_uuid,
+                Dashboard.deleted_at.is_(None),
+                or_(Dashboard.status != "processing", Dashboard.updated_at < cutoff),
+            )
+            .values(status="processing", error_log=None, updated_at=func.now())
+            .execution_options(synchronize_session=False)
+        )
+        db.commit()
+        if locked.rowcount == 0:
+            logger.info("Dashboard %s já está em processamento; ignorando duplicata.", dashboard_id)
             return
 
-        dashboard.status = "processing"
-        dashboard.error_log = None
-        db.commit()
+        dashboard = db.get(Dashboard, dashboard_uuid)
+        if dashboard is None:
+            return
 
         dataset = db.get(Dataset, dashboard.dataset_id)
         if dataset is None:
