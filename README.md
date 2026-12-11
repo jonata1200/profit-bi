@@ -242,6 +242,8 @@ OPENCODE_MODEL="deepseek-v4.1-flash"
 
 A aplicação usa o endpoint OpenAI-compatible `https://opencode.ai/inference/go/openai/v1`, envia o header `x-opencode-session` estável por dashboard e usa o modelo configurado em `OPENCODE_MODEL`. A lista de modelos Go pode ser consultada em `https://opencode.ai/inference/go/v1/models`.
 
+> Para usar **DeepSeek V4.1 Flash**, habilite a região **Global** em Settings › Privacy no Console do OpenCode. Caso contrário, o modelo pode ser bloqueado pela política de privacidade do workspace.
+
 ---
 
 ## 📁 Estrutura
