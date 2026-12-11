@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import uuid
 from datetime import UTC, datetime, time, timedelta
 from urllib.parse import quote_plus
@@ -87,12 +88,15 @@ def _recover_stale_generation(db: Session, dashboard: Dashboard) -> Dashboard:
     return dashboard
 
 
+HEX_COLOR_RE = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
+
+
 def _clean_color(value: str | None, fallback: str) -> str:
     if not value:
         return fallback
     value = value.strip()
-    if len(value) in {4, 7} and value.startswith("#"):
-        return value
+    if HEX_COLOR_RE.fullmatch(value):
+        return value.lower()
     return fallback
 
 
