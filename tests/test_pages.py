@@ -7,7 +7,11 @@ from profit_bi.models import Dataset, Workspace
 
 
 def test_public_pages_render(client):
-    assert client.get("/").status_code == 200
+    landing = client.get("/")
+    assert landing.status_code == 200
+    assert "Content-Security-Policy" in landing.headers
+    assert "frame-ancestors 'none'" in landing.headers["Content-Security-Policy"]
+    assert landing.headers["X-Content-Type-Options"] == "nosniff"
     assert client.get("/login").status_code == 200
     assert client.get("/register").status_code == 200
     assert client.get("/terms").status_code == 200
@@ -16,6 +20,13 @@ def test_public_pages_render(client):
     missing = client.get("/pagina-inexistente")
     assert missing.status_code == 404
     assert "Página não encontrada" in missing.text
+
+
+def test_hsts_only_in_production(client, monkeypatch):
+    assert "Strict-Transport-Security" not in client.get("/").headers
+    monkeypatch.setattr(settings, "environment", "production")
+    response = client.get("/")
+    assert "Strict-Transport-Security" in response.headers
 
 
 def test_dashboard_pagination(client, monkeypatch):
