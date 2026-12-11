@@ -1,4 +1,4 @@
-from conftest import csrf_from_html, register_user
+from conftest import csrf_from_html, preauth_csrf_from_html, register_user
 
 
 def test_register_login_and_logout(client):
@@ -17,9 +17,14 @@ def test_register_login_and_logout(client):
 
     assert client.get("/dashboard", follow_redirects=False).status_code == 303
 
+    login_page = client.get("/login")
     login = client.post(
         "/login",
-        data={"email": "teste@example.com", "password": "senha-segura-123"},
+        data={
+            "email": "teste@example.com",
+            "password": "senha-segura-123",
+            "csrf_token": preauth_csrf_from_html(login_page.text),
+        },
         follow_redirects=False,
     )
     assert login.status_code == 303
@@ -32,6 +37,27 @@ def test_register_rejects_duplicate_email(client):
     duplicate = register_user(client, email="teste@example.com")
     assert duplicate.status_code == 400
     assert "Já existe uma conta" in duplicate.text
+
+
+def test_login_rejects_invalid_preauth_csrf(client):
+    client.get("/login")
+    response = client.post(
+        "/login",
+        data={
+            "email": "teste@example.com",
+            "password": "senha-segura-123",
+            "csrf_token": "token-invalido",
+        },
+        follow_redirects=False,
+    )
+    assert response.status_code == 403
+    assert "Sessão expirada" in response.text
+
+
+def test_register_rejects_password_above_limit(client):
+    response = register_user(client, password="x" * 257)
+    assert response.status_code == 400
+    assert "no máximo 256 caracteres" in response.text
 
 
 def test_required_authentication_redirects(client):

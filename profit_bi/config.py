@@ -40,6 +40,7 @@ class Settings(BaseSettings):
     session_cookie_name: str = "profitbi_session"
     session_max_age_seconds: int = 60 * 60 * 24 * 30
     share_cookie_max_age_seconds: int = 60 * 60 * 24
+    max_password_length: int = 256
 
     # Limites
     max_upload_size_mb: int = 10

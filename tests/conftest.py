@@ -40,12 +40,19 @@ def client():
         yield test_client
 
 
+def preauth_csrf_from_html(html: str) -> str:
+    match = re.search(r'name="csrf_token" value="([^"]+)"', html)
+    assert match, "CSRF pré-autenticação não encontrado na página"
+    return match.group(1)
+
+
 def register_user(
     client: TestClient,
     name: str = "Usuário Teste",
     email: str = "teste@example.com",
     password: str = "senha-segura-123",
 ):
+    page = client.get("/register")
     return client.post(
         "/register",
         data={
@@ -53,6 +60,7 @@ def register_user(
             "email": email,
             "password": password,
             "password_confirm": password,
+            "csrf_token": preauth_csrf_from_html(page.text),
         },
         follow_redirects=False,
     )

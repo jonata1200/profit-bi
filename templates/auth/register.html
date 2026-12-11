@@ -9,6 +9,7 @@
   <p class="mt-1.5 text-sm text-slate-500">Comece a transformar planilhas em painéis executivos.</p>
 
   <form method="post" action="/register" class="mt-7 space-y-4">
+    {% include "partials/preauth_csrf.html" %}
     <div>
       <label for="name" class="mb-1.5 block text-sm font-semibold text-slate-700">Nome completo</label>
       <div class="relative">

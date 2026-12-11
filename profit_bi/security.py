@@ -48,6 +48,8 @@ def normalize_email(value: str) -> str | None:
 def validate_password(password: str) -> str | None:
     if len(password) < 8:
         return "A senha deve ter pelo menos 8 caracteres."
+    if len(password) > settings.max_password_length:
+        return f"A senha deve ter no máximo {settings.max_password_length} caracteres."
     return None
 
 
@@ -108,6 +110,38 @@ def set_session_cookie(response: Response, token: str) -> None:
 
 def clear_session_cookie(response: Response) -> None:
     response.delete_cookie(settings.session_cookie_name, path="/")
+
+
+PREAUTH_CSRF_COOKIE = "profitbi_preauth_csrf"
+
+
+def get_preauth_csrf_token(request: Request) -> tuple[str, bool]:
+    token = request.cookies.get(PREAUTH_CSRF_COOKIE)
+    if token and len(token) >= 32:
+        return token, False
+    return generate_token(), True
+
+
+def verify_preauth_csrf(cookie_token: str | None, form_token: str | None) -> bool:
+    if not cookie_token or not form_token:
+        return False
+    return hmac.compare_digest(cookie_token, form_token)
+
+
+def set_preauth_csrf_cookie(response: Response, token: str) -> None:
+    response.set_cookie(
+        key=PREAUTH_CSRF_COOKIE,
+        value=token,
+        max_age=3600,
+        httponly=True,
+        secure=settings.is_production,
+        samesite="lax",
+        path="/",
+    )
+
+
+def clear_preauth_csrf_cookie(response: Response) -> None:
+    response.delete_cookie(PREAUTH_CSRF_COOKIE, path="/")
 
 
 async def verify_csrf(request: Request, session: UserSession) -> None:
