@@ -16,6 +16,7 @@ from .config import settings
 from .database import Base, engine
 from .dependencies import LoginRequired
 from .routers import auth, dashboard, share
+from .services.etl import cleanup_expired_uploads
 from .templating import base_context, templates
 
 logging.basicConfig(
@@ -46,6 +47,7 @@ def _create_tables_with_retry(attempts: int = 10, delay: float = 2.0) -> None:
 async def lifespan(app: FastAPI):
     if settings.auto_create_tables:
         _create_tables_with_retry()
+    cleanup_expired_uploads()
     yield
 
 

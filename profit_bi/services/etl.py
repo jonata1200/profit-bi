@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import re
 import secrets
+import time
 import unicodedata
 from dataclasses import dataclass
 from datetime import date, datetime
@@ -13,7 +14,7 @@ import pandas as pd
 
 from ..config import settings
 
-TMP_DIR = Path("data/tmp")
+TMP_DIR = Path(__file__).resolve().parent.parent.parent / "data" / "tmp"
 COLUMN_TYPES = {"date", "number", "category", "ignore"}
 
 
@@ -260,6 +261,23 @@ def apply_mapping(rows: list[dict], mapping: dict[str, str]) -> list[dict]:
     return cleaned_rows
 
 
+def cleanup_expired_uploads(max_age_hours: int | None = None) -> int:
+    """Remove uploads temporários mais antigos que o TTL configurado."""
+    ttl_hours = max_age_hours if max_age_hours is not None else settings.upload_temp_ttl_hours
+    if ttl_hours <= 0 or not TMP_DIR.exists():
+        return 0
+    cutoff = time.time() - ttl_hours * 3600
+    removed = 0
+    for path in TMP_DIR.glob("*.json"):
+        try:
+            if path.stat().st_mtime < cutoff:
+                path.unlink(missing_ok=True)
+                removed += 1
+        except OSError:
+            continue
+    return removed
+
+
 def store_parsed_upload(
     user_id: str,
     parsed: ParsedUpload,
@@ -267,6 +285,7 @@ def store_parsed_upload(
     secondary_color: str,
 ) -> str:
     TMP_DIR.mkdir(parents=True, exist_ok=True)
+    cleanup_expired_uploads()
     upload_id = secrets.token_urlsafe(24)
     payload = {
         "user_id": str(user_id),

@@ -45,6 +45,7 @@ class Settings(BaseSettings):
     max_upload_size_mb: int = 10
     max_rows: int = 50_000
     max_dashboard_rows: int = 20_000
+    upload_temp_ttl_hours: int = 24
     auto_create_tables: bool = False
 
     # Rate limiting distribuído (opcional; sem Redis usa memória local)
