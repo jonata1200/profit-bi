@@ -299,6 +299,7 @@ async def process_upload(
 def bi_page(
     request: Request,
     dataset_id: str,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     session: UserSession = Depends(require_session),
 ):
@@ -319,6 +320,9 @@ def bi_page(
         db.add(dashboard)
         db.commit()
         db.refresh(dashboard)
+        # Dataset legado/importado sem dashboard: dispara a geração para não
+        # deixar a página em polling infinito.
+        background_tasks.add_task(build_dashboard_from_dataset, str(dashboard.id))
 
     if dashboard.status in {"pending", "processing"}:
         return templates.TemplateResponse(

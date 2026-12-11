@@ -4,7 +4,7 @@ from conftest import create_dashboard, register_user
 from sqlalchemy import select
 
 from profit_bi.database import SessionLocal
-from profit_bi.models import Dashboard
+from profit_bi.models import Dashboard, Dataset, DatasetRow, Workspace
 
 
 def test_pending_and_error_states_render(client):
@@ -44,6 +44,46 @@ def test_pending_and_error_states_render(client):
     assert error_page.status_code == 200
     assert "Não foi possível gerar o dashboard" in error_page.text
     assert "Falha simulada para teste." in error_page.text
+
+
+def test_dataset_without_dashboard_triggers_generation(client):
+    assert register_user(client).status_code == 303
+    db = SessionLocal()
+    try:
+        workspace = db.scalar(select(Workspace))
+        dataset = Dataset(
+            workspace_id=workspace.id,
+            name="dataset legado",
+            status="ready",
+            row_count=1,
+        )
+        db.add(dataset)
+        db.flush()
+        db.add(
+            DatasetRow(
+                dataset_id=dataset.id,
+                row_data={"data": "2026-01-01", "produto": "A", "valor": 10},
+            )
+        )
+        db.commit()
+        dataset_id = str(dataset.id)
+    finally:
+        db.close()
+
+    page = client.get(f"/dashboard/bi/{dataset_id}")
+    assert page.status_code == 200
+
+    db = SessionLocal()
+    try:
+        dashboard = db.scalar(
+            select(Dashboard).where(Dashboard.dataset_id == uuid.UUID(dataset_id))
+        )
+        assert dashboard is not None
+        print("STATUS APOS GERACAO AUTOMATICA:", dashboard.status)
+        assert dashboard.status == "ready"
+        assert dashboard.layout_config.get("kpis")
+    finally:
+        db.close()
 
 
 def test_ready_status_returns_htmx_redirect(client):
