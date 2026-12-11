@@ -40,7 +40,7 @@ def public_dashboard(
 
     if dashboard.share_password_hash:
         cookie = request.cookies.get(share_cookie_name(token))
-        if not verify_share_access(token, cookie):
+        if not verify_share_access(token, dashboard.share_password_hash, cookie):
             return templates.TemplateResponse(
                 request,
                 "share/gate.html",
@@ -122,5 +122,5 @@ def unlock_dashboard(
         )
 
     response = RedirectResponse(f"/share/{token}", status_code=303)
-    set_share_cookie(response, token)
+    set_share_cookie(response, token, dashboard.share_password_hash)
     return response

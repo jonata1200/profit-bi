@@ -56,6 +56,48 @@ def test_share_password_flow_and_unshare(client):
     assert unshare.status_code == 303
 
 
+def test_share_cookie_invalidated_after_password_change(client):
+    assert register_user(client).status_code == 303
+    location = create_dashboard(client)
+    dataset_id = location.rsplit("/", 1)[-1]
+    csrf = csrf_from_html(client.get(location).text)
+
+    shared = client.post(
+        f"/dashboard/bi/{dataset_id}/share",
+        data={"csrf_token": csrf, "password": "senha-A", "expires_at": ""},
+        follow_redirects=False,
+    )
+    assert shared.status_code == 303
+    token = parse_qs(urlparse(shared.headers["location"]).query)["share_url"][0].rsplit("/", 1)[-1]
+    owner_session = client.cookies.get("profitbi_session")
+
+    client.cookies.clear()
+    assert client.get(f"/share/{token}").status_code == 200
+    assert client.post(
+        f"/share/{token}/unlock",
+        data={"password": "senha-A"},
+        follow_redirects=False,
+    ).status_code == 303
+    old_share_cookie = client.cookies.get(f"profitbi_share_{token}")
+    assert old_share_cookie
+
+    client.cookies.clear()
+    client.cookies.set("profitbi_session", owner_session)
+    csrf = csrf_from_html(client.get(location).text)
+    assert client.post(
+        f"/dashboard/bi/{dataset_id}/share",
+        data={"csrf_token": csrf, "password": "senha-B", "expires_at": ""},
+        follow_redirects=False,
+    ).status_code == 303
+
+    client.cookies.clear()
+    client.cookies.set(f"profitbi_share_{token}", old_share_cookie)
+    response = client.get(f"/share/{token}")
+    assert response.status_code == 200
+    assert "Este painel é protegido" in response.text
+    assert "vendas" not in response.text.lower()
+
+
 def test_share_without_password_is_public(client):
     assert register_user(client).status_code == 303
     location = create_dashboard(client)

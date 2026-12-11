@@ -117,24 +117,35 @@ def share_cookie_name(token: str) -> str:
     return f"profitbi_share_{token}"
 
 
-def sign_share_access(token: str) -> str:
+def sign_share_access(token: str, password_hash: str | None) -> str:
+    # O hash da senha entra na assinatura para que a troca/remoção da senha
+    # invalide cookies de acesso emitidos anteriormente.
+    payload = f"share:{token}:{password_hash or ''}".encode()
     return hmac.new(
         settings.secret_key.encode("utf-8"),
-        f"share:{token}".encode(),
+        payload,
         hashlib.sha256,
     ).hexdigest()
 
 
-def verify_share_access(token: str, value: str | None) -> bool:
+def verify_share_access(
+    token: str,
+    password_hash: str | None,
+    value: str | None,
+) -> bool:
     if not value:
         return False
-    return hmac.compare_digest(value, sign_share_access(token))
+    return hmac.compare_digest(value, sign_share_access(token, password_hash))
 
 
-def set_share_cookie(response: Response, token: str) -> None:
+def set_share_cookie(
+    response: Response,
+    token: str,
+    password_hash: str | None,
+) -> None:
     response.set_cookie(
         key=share_cookie_name(token),
-        value=sign_share_access(token),
+        value=sign_share_access(token, password_hash),
         max_age=settings.share_cookie_max_age_seconds,
         httponly=True,
         secure=settings.is_production,
