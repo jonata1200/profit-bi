@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 from email_validator import EmailNotValidError, validate_email
 from fastapi import HTTPException, Request, Response
 from pwdlib import PasswordHash
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from .config import settings
@@ -66,7 +66,15 @@ def client_ip(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
+def cleanup_expired_sessions(db: Session, user_id=None) -> None:
+    statement = delete(UserSession).where(UserSession.expires_at <= utcnow())
+    if user_id is not None:
+        statement = statement.where(UserSession.user_id == user_id)
+    db.execute(statement)
+
+
 def create_session(db: Session, user: User, request: Request) -> tuple[str, UserSession]:
+    cleanup_expired_sessions(db, user.id)
     token = generate_token()
     session = UserSession(
         user_id=user.id,
