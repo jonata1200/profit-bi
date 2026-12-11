@@ -7,7 +7,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 
 from openai import OpenAI
-from sqlalchemy import delete, func, or_, select, update
+from sqlalchemy import func, or_, select, update
 
 from ..config import settings
 from ..database import SessionLocal
@@ -392,11 +392,3 @@ def build_dashboard_from_dataset(dashboard_id: str) -> None:
             db.commit()
     finally:
         db.close()
-
-
-def regenerate_layout_for_dashboard(dashboard_id: str) -> None:
-    build_dashboard_from_dataset(dashboard_id)
-
-
-def delete_old_versions(db, dashboard_id) -> None:
-    db.execute(delete(DashboardVersion).where(DashboardVersion.dashboard_id == dashboard_id))
