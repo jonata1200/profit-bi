@@ -67,6 +67,8 @@ class Settings(BaseSettings):
     ai_request_timeout_seconds: int = 120
     ai_max_retries: int = 1
     ai_generation_timeout_seconds: int = 300
+    ai_sample_rows: int = 8
+    ai_include_sample_values: bool = True
 
     # Google OAuth (pré-configurado para a próxima fase)
     google_client_id: str | None = None

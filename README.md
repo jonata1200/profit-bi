@@ -270,7 +270,7 @@ profit-bi/
 - Escopo de **workspace** em todas as consultas de datasets/dashboards.
 - Senha de link público com **Argon2** e cookie de acesso assinado (HMAC), sem senha na URL.
 - Limite de upload (10 MB / 50 mil linhas) e rate limiting em memória no MVP.
-- A IA recebe apenas schema, classificação e uma pequena amostra — não o dataset completo.
+- A IA recebe apenas schema, classificação e uma pequena amostra — não o dataset completo. Defina `AI_INCLUDE_SAMPLE_VALUES=false` para enviar somente o schema, sem valores.
 
 > **Nota:** o rate limiting em memória é adequado para uma única instância. Para múltiplos workers/instâncias, troque por Redis.
 
