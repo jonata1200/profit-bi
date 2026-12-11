@@ -1,4 +1,9 @@
 from conftest import csrf_from_html, register_user
+from sqlalchemy import select
+
+from profit_bi.config import settings
+from profit_bi.database import SessionLocal
+from profit_bi.models import Dataset, Workspace
 
 
 def test_public_pages_render(client):
@@ -11,6 +16,31 @@ def test_public_pages_render(client):
     missing = client.get("/pagina-inexistente")
     assert missing.status_code == 404
     assert "Página não encontrada" in missing.text
+
+
+def test_dashboard_pagination(client, monkeypatch):
+    assert register_user(client).status_code == 303
+    db = SessionLocal()
+    try:
+        workspace = db.scalar(select(Workspace))
+        for index in range(3):
+            db.add(
+                Dataset(
+                    workspace_id=workspace.id,
+                    name=f"Dataset {index}",
+                    status="ready",
+                    row_count=1,
+                )
+            )
+        db.commit()
+    finally:
+        db.close()
+
+    monkeypatch.setattr(settings, "dashboard_page_size", 1)
+    page_one = client.get("/dashboard?page=1")
+    page_two = client.get("/dashboard?page=2")
+    assert "Página 1 de 3" in page_one.text
+    assert "Página 2 de 3" in page_two.text
 
 
 def test_settings_page_and_update(client):

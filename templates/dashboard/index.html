@@ -113,6 +113,22 @@
         </a>
       </div>
     {% endif %}
+
+    {% if pagination.total_pages > 1 %}
+      <div class="mt-6 flex flex-col items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-500 sm:flex-row">
+        <span>Página {{ pagination.page }} de {{ pagination.total_pages }} · {{ pagination.total }} datasets</span>
+        <div class="flex items-center gap-2">
+          <a
+            href="?page={{ pagination.page - 1 }}"
+            class="rounded-lg border border-slate-200 px-3 py-2 font-semibold text-slate-600 transition hover:bg-slate-50 {{ 'pointer-events-none opacity-40' if pagination.page <= 1 else '' }}"
+          >Anterior</a>
+          <a
+            href="?page={{ pagination.page + 1 }}"
+            class="rounded-lg border border-slate-200 px-3 py-2 font-semibold text-slate-600 transition hover:bg-slate-50 {{ 'pointer-events-none opacity-40' if pagination.page >= pagination.total_pages else '' }}"
+          >Próxima</a>
+        </div>
+      </div>
+    {% endif %}
   </div>
 </div>
 {% endblock %}

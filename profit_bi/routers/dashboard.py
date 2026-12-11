@@ -120,21 +120,67 @@ def _upload_error(
 @router.get("")
 def dashboard_home(
     request: Request,
+    page: int = 1,
     db: Session = Depends(get_db),
     session: UserSession = Depends(require_session),
 ):
     user = session.user
     workspace = get_or_create_workspace(db, user)
+    per_page = max(1, settings.dashboard_page_size)
+    total_datasets = (
+        db.scalar(
+            select(func.count())
+            .select_from(Dataset)
+            .where(Dataset.workspace_id == workspace.id)
+        )
+        or 0
+    )
+    total_pages = max(1, (total_datasets + per_page - 1) // per_page)
+    page = min(max(page, 1), total_pages)
+
     datasets = db.scalars(
         select(Dataset)
         .where(Dataset.workspace_id == workspace.id)
         .options(selectinload(Dataset.dashboard))
         .order_by(Dataset.created_at.desc())
+        .offset((page - 1) * per_page)
+        .limit(per_page)
     ).all()
 
-    ready = sum(1 for dataset in datasets if dataset.dashboard and dataset.dashboard.status == "ready")
-    shared = sum(1 for dataset in datasets if dataset.dashboard and dataset.dashboard.public_share_token)
-    total_rows = sum(dataset.row_count or 0 for dataset in datasets)
+    ready = (
+        db.scalar(
+            select(func.count())
+            .select_from(Dataset)
+            .join(Dashboard, Dashboard.dataset_id == Dataset.id)
+            .where(
+                Dataset.workspace_id == workspace.id,
+                Dashboard.status == "ready",
+                Dashboard.deleted_at.is_(None),
+            )
+        )
+        or 0
+    )
+    shared = (
+        db.scalar(
+            select(func.count())
+            .select_from(Dataset)
+            .join(Dashboard, Dashboard.dataset_id == Dataset.id)
+            .where(
+                Dataset.workspace_id == workspace.id,
+                Dashboard.public_share_token.is_not(None),
+                Dashboard.deleted_at.is_(None),
+            )
+        )
+        or 0
+    )
+    total_rows = (
+        db.scalar(
+            select(func.coalesce(func.sum(Dataset.row_count), 0)).where(
+                Dataset.workspace_id == workspace.id
+            )
+        )
+        or 0
+    )
 
     return templates.TemplateResponse(
         request,
@@ -145,10 +191,16 @@ def dashboard_home(
             workspace=workspace,
             datasets=datasets,
             stats={
-                "datasets": len(datasets),
-                "ready": ready,
-                "shared": shared,
-                "rows": total_rows,
+                "datasets": int(total_datasets),
+                "ready": int(ready),
+                "shared": int(shared),
+                "rows": int(total_rows),
+            },
+            pagination={
+                "page": page,
+                "total_pages": total_pages,
+                "total": int(total_datasets),
+                "per_page": per_page,
             },
             active_page="dashboard",
         ),

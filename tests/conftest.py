@@ -14,6 +14,7 @@ from fastapi.testclient import TestClient
 from profit_bi.database import Base, engine
 from profit_bi.main import app
 from profit_bi.services.rate_limit import reset_rate_limits
+from profit_bi.services.view_cache import clear_view_cache
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -26,6 +27,7 @@ def cleanup_database_file():
 @pytest.fixture(autouse=True)
 def clean_database():
     reset_rate_limits()
+    clear_view_cache()
     Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     yield
