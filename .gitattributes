@@ -1,0 +1,9 @@
+# Classificação explícita para o GitHub Linguist.
+# A barra de linguagens do GitHub é recalculada de forma assíncrona após os pushes.
+*.py linguist-language=Python
+*.html linguist-language=HTML
+*.css linguist-language=CSS
+*.js linguist-language=JavaScript
+
+# Lockfile gerado: não deve influenciar a barra de linguagens.
+uv.lock linguist-generated

@@ -1,0 +1,24 @@
+<div class="rounded-2xl border border-rose-200 bg-white p-8 shadow-sm">
+  <div class="flex flex-col items-start gap-4 sm:flex-row">
+    <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
+      <i data-lucide="alert-triangle" class="h-6 w-6"></i>
+    </span>
+    <div class="min-w-0 flex-1">
+      <h3 class="text-base font-extrabold text-slate-950">Não foi possível gerar o dashboard</h3>
+      <p class="mt-1 text-sm leading-relaxed text-slate-500">{{ generation_error }}</p>
+      <div class="mt-5 flex flex-wrap gap-2">
+        <form method="post" action="/dashboard/bi/{{ dataset.id }}/generate">
+          {% include "partials/csrf.html" %}
+          <button type="submit" class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-indigo-700">
+            <i data-lucide="refresh-cw" class="h-3.5 w-3.5"></i>
+            Tentar novamente
+          </button>
+        </form>
+        <a href="/dashboard" class="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">
+          <i data-lucide="arrow-left" class="h-3.5 w-3.5"></i>
+          Voltar aos painéis
+        </a>
+      </div>
+    </div>
+  </div>
+</div>

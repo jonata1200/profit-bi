@@ -1,0 +1,134 @@
+{% extends "dashboard/_layout.html" %}
+{% from "partials/logo.html" import icon %}
+
+{% block title %}{{ dataset.name }} — {{ app_name }}{% endblock %}
+{% block page_title %}{{ dataset.name }}{% endblock %}
+{% block page_subtitle %}Dashboard gerado automaticamente por IA{% endblock %}
+
+{% block dashboard_content %}
+<div class="space-y-5" x-data="{ shareOpen: false }">
+  <div class="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:flex-row lg:items-center lg:justify-between">
+    <div class="flex min-w-0 items-center gap-3">
+      <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-500/20">{{ icon('bar-chart-3', 'h-5 w-5') }}</span>
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <h2 class="truncate text-base font-extrabold text-slate-950">{{ dataset.name }}</h2>
+          {% if dashboard.public_share_token %}
+            <span class="inline-flex items-center gap-1 rounded-full bg-cyan-50 px-2 py-1 text-[10px] font-bold text-cyan-700">{{ icon('link', 'h-3 w-3') }} Público</span>
+          {% endif %}
+        </div>
+        <p class="mt-0.5 text-xs text-slate-500">{{ dataset.original_filename or 'Planilha' }} · {{ "{:,}".format(dataset.row_count or 0).replace(",", ".") }} linhas{% if view %} · {{ view.total_count }} analisadas{% endif %}</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <form method="post" action="/dashboard/bi/{{ dataset.id }}/generate" onsubmit="return confirm('Regenerar o layout com IA? A versão atual será salva no histórico.');">
+        {% include "partials/csrf.html" %}
+        <button type="submit" class="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3.5 py-2.5 text-xs font-bold text-slate-600 transition hover:bg-slate-50">
+          {{ icon('refresh-cw', 'h-3.5 w-3.5') }}
+          Regerar com IA
+        </button>
+      </form>
+      <button @click="shareOpen = true" class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3.5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-indigo-700">
+        {{ icon('share-2', 'h-3.5 w-3.5') }}
+        Compartilhar
+      </button>
+      <form method="post" action="/dashboard/datasets/{{ dataset.id }}/delete" onsubmit="return confirm('Excluir definitivamente este painel e todos os dados?');">
+        {% include "partials/csrf.html" %}
+        <button type="submit" class="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-400 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600" title="Excluir">
+          {{ icon('trash-2', 'h-4 w-4') }}
+        </button>
+      </form>
+    </div>
+  </div>
+
+  {% if request.query_params.get('share_url') %}
+    <div class="rounded-2xl border border-cyan-200 bg-cyan-50/70 p-4">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex items-center gap-2 text-xs font-bold text-cyan-800">{{ icon('link-2', 'h-4 w-4') }} Link público pronto para compartilhar</div>
+        <div class="flex flex-1 items-center gap-2 sm:max-w-xl">
+          <input id="share-url" type="text" readonly value="{{ share_url }}" class="w-full rounded-lg border border-cyan-200 bg-white px-3 py-2 text-xs text-slate-600 outline-none" />
+          <button type="button" onclick="copyShareUrl('share-url', this)" class="shrink-0 rounded-lg bg-cyan-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-cyan-700">Copiar</button>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  {% if generation_error %}
+    {% include "dashboard/_generation_error.html" %}
+  {% elif view %}
+    {% include "dashboard/_filters.html" %}
+    {% include "dashboard/_kpis.html" %}
+    {% include "dashboard/_charts.html" %}
+  {% endif %}
+
+  <div x-show="shareOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div @click="shareOpen = false" class="absolute inset-0 bg-slate-950/50 backdrop-blur-sm"></div>
+    <div class="relative w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+      <div class="flex items-start justify-between border-b border-slate-100 px-6 py-5">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-950">Compartilhar painel</h3>
+          <p class="mt-1 text-xs text-slate-500">Crie um link público com proteção opcional.</p>
+        </div>
+        <button @click="shareOpen = false" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600" aria-label="Fechar">
+          {{ icon('x', 'h-5 w-5') }}
+        </button>
+      </div>
+
+      <div class="max-h-[75vh] overflow-y-auto px-6 py-5">
+        {% if share_url %}
+          <div class="mb-5 rounded-xl border border-cyan-100 bg-cyan-50/60 p-4">
+            <div class="text-[10px] font-bold uppercase tracking-wide text-cyan-700">Link ativo</div>
+            <div class="mt-2 flex gap-2">
+              <input id="share-url-modal" type="text" readonly value="{{ share_url }}" class="w-full rounded-lg border border-cyan-200 bg-white px-3 py-2 text-xs text-slate-600 outline-none" />
+              <button type="button" onclick="copyShareUrl('share-url-modal', this)" class="shrink-0 rounded-lg bg-cyan-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-cyan-700">Copiar</button>
+            </div>
+            <div class="mt-2 flex gap-3 text-[10px] font-semibold">
+              <a href="{{ share_url }}" target="_blank" rel="noreferrer" class="text-cyan-700 hover:underline">Abrir link</a>
+              <span class="text-cyan-700/60">{{ dashboard.share_view_count }} visualizações</span>
+            </div>
+          </div>
+        {% endif %}
+
+        <form method="post" action="/dashboard/bi/{{ dataset.id }}/share" class="space-y-4">
+          {% include "partials/csrf.html" %}
+          <div>
+            <label for="share-password" class="mb-1.5 block text-sm font-semibold text-slate-700">Senha de acesso <span class="font-normal text-slate-400">(opcional)</span></label>
+            <input id="share-password" name="password" type="password" placeholder="{{ 'Deixe em branco para manter a senha atual' if has_share_password else 'Sem senha' }}" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10" />
+            {% if has_share_password %}
+              <label class="mt-2 inline-flex items-center gap-2 text-xs text-slate-500">
+                <input type="checkbox" name="remove_password" value="1" class="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600" />
+                Remover a senha atual
+              </label>
+            {% endif %}
+          </div>
+
+          <div>
+            <label for="share-expires" class="mb-1.5 block text-sm font-semibold text-slate-700">Expira em <span class="font-normal text-slate-400">(opcional)</span></label>
+            <input id="share-expires" name="expires_at" type="date" value="{{ share_expires_at.strftime('%Y-%m-%d') if share_expires_at else '' }}" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10" />
+            <p class="mt-1 text-[10px] text-slate-400">Deixe em branco para o link não expirar.</p>
+          </div>
+
+          <div class="flex flex-col gap-2 pt-1 sm:flex-row">
+            <button type="submit" class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700">
+              {{ icon('link-2', 'h-4 w-4') }}
+              Salvar configurações
+            </button>
+            {% if dashboard.public_share_token %}
+              <button type="submit" formaction="/dashboard/bi/{{ dataset.id }}/unshare" formnovalidate class="inline-flex items-center justify-center gap-2 rounded-xl border border-rose-200 px-4 py-3 text-sm font-bold text-rose-600 transition hover:bg-rose-50" onclick="return confirm('Desativar o link público?');">
+                Desativar link
+              </button>
+            {% endif %}
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+  {% if view %}
+    {% include "partials/charts_script.html" %}
+  {% endif %}
+{% endblock %}

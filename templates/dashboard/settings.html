@@ -1,0 +1,102 @@
+{% extends "dashboard/_layout.html" %}
+{% from "partials/logo.html" import icon %}
+
+{% block title %}Configurações — {{ app_name }}{% endblock %}
+{% block page_title %}Configurações{% endblock %}
+{% block page_subtitle %}Gerencie seu perfil e seu workspace{% endblock %}
+
+{% block dashboard_content %}
+<div class="grid gap-5 xl:grid-cols-[1.2fr_0.8fr]">
+  <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+    <div class="flex items-center gap-3">
+      <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">{{ icon('user-round', 'h-5 w-5') }}</span>
+      <div>
+        <h2 class="text-base font-extrabold text-slate-950">Perfil</h2>
+        <p class="text-xs text-slate-500">Esses dados aparecem no seu workspace.</p>
+      </div>
+    </div>
+
+    <form method="post" action="/dashboard/settings" class="mt-6 space-y-4">
+      {% include "partials/csrf.html" %}
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="sm:col-span-2">
+          <label for="name" class="mb-1.5 block text-sm font-semibold text-slate-700">Nome completo</label>
+          <input id="name" name="name" type="text" required value="{{ user.name }}" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10" />
+        </div>
+        <div class="sm:col-span-2">
+          <label for="email" class="mb-1.5 block text-sm font-semibold text-slate-700">E-mail</label>
+          <input id="email" type="email" value="{{ user.email }}" disabled class="w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-500" />
+          <p class="mt-1 text-[10px] text-slate-400">O e-mail de login não pode ser alterado nesta versão.</p>
+        </div>
+        <div>
+          <label for="phone" class="mb-1.5 block text-sm font-semibold text-slate-700">Telefone</label>
+          <input id="phone" name="phone" type="tel" value="{{ user.phone or '' }}" placeholder="(11) 99999-9999" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10" />
+        </div>
+        <div>
+          <label for="date_of_birth" class="mb-1.5 block text-sm font-semibold text-slate-700">Data de nascimento</label>
+          <input id="date_of_birth" name="date_of_birth" type="date" value="{{ user.date_of_birth.strftime('%Y-%m-%d') if user.date_of_birth else '' }}" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10" />
+        </div>
+        <div class="sm:col-span-2">
+          <label for="gender" class="mb-1.5 block text-sm font-semibold text-slate-700">Gênero</label>
+          <select id="gender" name="gender" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10">
+            <option value="">Prefiro não informar</option>
+            <option value="feminino" {{ 'selected' if user.gender == 'feminino' else '' }}>Feminino</option>
+            <option value="masculino" {{ 'selected' if user.gender == 'masculino' else '' }}>Masculino</option>
+            <option value="outro" {{ 'selected' if user.gender == 'outro' else '' }}>Outro</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex justify-end pt-2">
+        <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-500/20 transition hover:bg-indigo-700">
+          {{ icon('save', 'h-4 w-4') }}
+          Salvar alterações
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="space-y-5">
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div class="flex items-center gap-3">
+        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-50 text-cyan-600">{{ icon('building-2', 'h-5 w-5') }}</span>
+        <div>
+          <h2 class="text-sm font-extrabold text-slate-950">Workspace</h2>
+          <p class="text-xs text-slate-500">Ambiente isolado da sua conta.</p>
+        </div>
+      </div>
+      <dl class="mt-5 space-y-3 text-sm">
+        <div class="flex items-center justify-between gap-3">
+          <dt class="text-slate-500">Nome</dt>
+          <dd class="text-right font-semibold text-slate-800">{{ workspace.name }}</dd>
+        </div>
+        <div class="flex items-center justify-between gap-3">
+          <dt class="text-slate-500">Criado em</dt>
+          <dd class="text-right font-semibold text-slate-800">{{ workspace.created_at|date }}</dd>
+        </div>
+        <div class="flex items-center justify-between gap-3">
+          <dt class="text-slate-500">Plano</dt>
+          <dd class="text-right"><span class="rounded-full bg-indigo-50 px-2.5 py-1 text-[10px] font-bold text-indigo-700">MVP</span></dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div class="flex items-center gap-3">
+        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">{{ icon('shield-check', 'h-5 w-5') }}</span>
+        <div>
+          <h2 class="text-sm font-extrabold text-slate-950">Segurança</h2>
+          <p class="text-xs text-slate-500">Sessão protegida por cookie HttpOnly.</p>
+        </div>
+      </div>
+      <p class="mt-4 text-xs leading-relaxed text-slate-500">A troca de senha e a autenticação com Google entram na próxima fase da migração.</p>
+      <form method="post" action="/logout" class="mt-5">
+        {% include "partials/csrf.html" %}
+        <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 px-4 py-2.5 text-xs font-bold text-slate-600 transition hover:bg-slate-50">
+          {{ icon('log-out', 'h-4 w-4') }}
+          Sair da conta
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

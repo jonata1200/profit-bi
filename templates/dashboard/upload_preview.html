@@ -1,0 +1,109 @@
+{% extends "dashboard/_layout.html" %}
+{% from "partials/logo.html" import icon %}
+
+{% block title %}Revisar planilha — {{ app_name }}{% endblock %}
+{% block page_title %}Revisar planilha{% endblock %}
+{% block page_subtitle %}Confira os dados e o tipo de cada coluna antes de processar{% endblock %}
+
+{% block dashboard_content %}
+<div class="space-y-5">
+  <div class="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex min-w-0 items-center gap-3">
+      <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">{{ icon('file-check-2', 'h-5 w-5') }}</span>
+      <div class="min-w-0">
+        <h2 class="truncate text-base font-extrabold text-slate-950" title="{{ filename }}">{{ filename }}</h2>
+        <p class="mt-0.5 text-xs text-slate-500">{{ row_count }} linhas · {{ column_count }} colunas{% if sheet_names %} · {{ sheet_names|length }} aba(s){% endif %}</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-bold text-emerald-700">Leitura concluída</span>
+      <a href="/dashboard/upload" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">
+        {{ icon('arrow-left', 'h-3.5 w-3.5') }} Trocar arquivo
+      </a>
+    </div>
+  </div>
+
+  <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+      <div>
+        <h3 class="text-sm font-extrabold text-slate-950">Prévia dos dados</h3>
+        <p class="mt-0.5 text-xs text-slate-500">Primeiras 5 linhas do arquivo</p>
+      </div>
+      <span class="inline-flex items-center gap-1.5 text-[10px] font-bold text-slate-400">{{ icon('eye', 'h-3.5 w-3.5') }} somente leitura</span>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-slate-100 text-left text-xs">
+        <thead class="bg-slate-50/80">
+          <tr>
+            <th class="whitespace-nowrap px-4 py-3 font-bold text-slate-500">#</th>
+            {% for column in columns %}
+              <th class="whitespace-nowrap px-4 py-3 font-bold text-slate-600">{{ column }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-50">
+          {% for row in sample_rows %}
+            <tr class="hover:bg-slate-50/50">
+              <td class="whitespace-nowrap px-4 py-3 text-slate-400">{{ loop.index }}</td>
+              {% for column in columns %}
+                <td class="max-w-[220px] truncate whitespace-nowrap px-4 py-3 text-slate-600" title="{{ row.get(column, '') }}">{{ row.get(column, '—') if row.get(column) is not none else '—' }}</td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <form method="post" action="/dashboard/upload/process" class="space-y-5">
+    {% include "partials/csrf.html" %}
+    <input type="hidden" name="upload_id" value="{{ upload_id }}" />
+    <input type="hidden" name="primary_color" value="{{ primary_color }}" />
+    <input type="hidden" name="secondary_color" value="{{ secondary_color }}" />
+
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-950">Mapeamento das colunas</h3>
+          <p class="mt-0.5 text-xs text-slate-500">A IA usa esta classificação para escolher KPIs, gráficos e filtros. Colunas ignoradas não são armazenadas.</p>
+        </div>
+        <div class="flex items-center gap-2 text-[10px] font-bold text-slate-400">
+          <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-indigo-500"></span> Número</span>
+          <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-cyan-500"></span> Data</span>
+          <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-violet-500"></span> Texto</span>
+        </div>
+      </div>
+
+      <div class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {% for column in columns %}
+          {% set selected = mapping.get(column, 'category') %}
+          <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5">
+            <label for="map_{{ loop.index0 }}" class="block truncate text-xs font-bold text-slate-800" title="{{ column }}">{{ column }}</label>
+            <select
+              id="map_{{ loop.index0 }}"
+              name="map_{{ loop.index0 }}"
+              class="mt-2 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-medium text-slate-700 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10"
+            >
+              <option value="number" {{ 'selected' if selected == 'number' else '' }}>Número / moeda</option>
+              <option value="date" {{ 'selected' if selected == 'date' else '' }}>Data</option>
+              <option value="category" {{ 'selected' if selected == 'category' else '' }}>Texto / categoria</option>
+              <option value="ignore" {{ 'selected' if selected == 'ignore' else '' }}>Ignorar coluna</option>
+            </select>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="sticky bottom-4 z-10 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white/90 p-4 shadow-xl shadow-slate-900/5 backdrop-blur sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex items-center gap-2 text-xs text-slate-500">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">{{ icon('sparkles', 'h-4 w-4') }}</span>
+        O dashboard será gerado em segundo plano e você acompanhará o progresso.
+      </div>
+      <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-500/20 transition hover:bg-indigo-700">
+        Processar e gerar dashboard
+        {{ icon('arrow-right', 'h-4 w-4') }}
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

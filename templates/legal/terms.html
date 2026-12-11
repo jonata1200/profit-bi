@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "partials/logo.html" import logo, icon %}
+
+{% block title %}Termos de Uso — {{ app_name }}{% endblock %}
+
+{% block body %}
+<div class="min-h-screen bg-slate-50">
+  <header class="border-b border-slate-200 bg-white">
+    <div class="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
+      {{ logo() }}
+      <a href="/" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 transition hover:text-indigo-600">{{ icon('arrow-left', 'h-3.5 w-3.5') }} Voltar</a>
+    </div>
+  </header>
+  <main class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+    <div class="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm md:p-12">
+      <h1 class="text-3xl font-extrabold tracking-tight text-slate-950">Termos de Uso</h1>
+      <p class="mt-2 text-sm text-slate-400">Última atualização: março de 2026</p>
+      <div class="mt-8 space-y-6 text-sm leading-relaxed text-slate-600 md:text-base">
+        <section>
+          <h2 class="text-lg font-bold text-slate-900">1. Aceitação dos Termos</h2>
+          <p class="mt-2">Ao acessar e utilizar a plataforma Profit BI, você concorda em cumprir e sujeitar-se a estes Termos de Uso. Se você não concordar com qualquer parte destes termos, não deverá utilizar nossos serviços de relatórios automáticos.</p>
+        </section>
+        <section>
+          <h2 class="text-lg font-bold text-slate-900">2. Uso do Serviço</h2>
+          <p class="mt-2">O Profit BI é uma ferramenta de Business Intelligence e visualização de dados baseada em Inteligência Artificial. Você concorda em utilizar a plataforma estritamente para fins legais e de forma que não infrinja os direitos de terceiros ou restrinja o uso civil da infraestrutura.</p>
+        </section>
+        <section>
+          <h2 class="text-lg font-bold text-slate-900">3. Propriedade Intelectual</h2>
+          <p class="mt-2">Todo o conteúdo gerado pela plataforma, sua estrutura, código e design são propriedade intelectual do Profit BI, sob a respectiva proteção das leis de propriedade intelectual.</p>
+        </section>
+        <section>
+          <h2 class="text-lg font-bold text-slate-900">4. Dados e Informações do Usuário</h2>
+          <p class="mt-2">Você é o único responsável pelos dados, planilhas e métricas inseridos em seu Workspace. O Profit BI atua apenas como processador para visualização e insights gerados pela IA, assegurando a proteção regulada na <a href="/privacy" class="font-semibold text-indigo-600 hover:underline">Política de Privacidade</a>.</p>
+        </section>
+        <section>
+          <h2 class="text-lg font-bold text-slate-900">5. Limitação de Responsabilidade</h2>
+          <p class="mt-2">O Profit BI processa seus dados através de Modelos de Linguagem e, embora adotemos tecnologia de ponta, não há garantias implícitas na exatidão cega dos gráficos sem validação prévia. Nós não nos responsabilizamos por perdas financeiras advindas de más interpretações do usuário sobre os painéis formados.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

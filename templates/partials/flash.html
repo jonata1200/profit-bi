@@ -1,0 +1,22 @@
+{% set flash_error = error or error_message %}
+{% set flash_ok = ok or ok_message %}
+{% if flash_ok %}
+  <div
+    data-flash
+    class="mb-5 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+    role="status"
+  >
+    <i data-lucide="check-circle-2" class="mt-0.5 h-4 w-4 shrink-0"></i>
+    <span>{{ flash_ok }}</span>
+  </div>
+{% endif %}
+{% if flash_error %}
+  <div
+    data-flash
+    class="mb-5 flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+    role="alert"
+  >
+    <i data-lucide="alert-circle" class="mt-0.5 h-4 w-4 shrink-0"></i>
+    <span>{{ flash_error }}</span>
+  </div>
+{% endif %}

@@ -1,0 +1,26 @@
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script>
+  (function () {
+    const figures = [
+      {% for chart in view.charts %}
+        { id: {{ chart.id|tojson }}, figure: {{ chart.figure|tojson }} }{{ "," if not loop.last else "" }}
+      {% endfor %}
+    ];
+    function renderAll() {
+      figures.forEach(function (item) {
+        const el = document.getElementById(item.id);
+        if (!el || !window.Plotly) return;
+        Plotly.newPlot(el, item.figure.data, item.figure.layout, {
+          responsive: true,
+          displayModeBar: false,
+          displaylogo: false,
+        });
+      });
+    }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", renderAll);
+    } else {
+      renderAll();
+    }
+  })();
+</script>

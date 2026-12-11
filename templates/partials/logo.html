@@ -1,0 +1,14 @@
+{% macro logo(dark=false) -%}
+<a href="/" class="group inline-flex items-center gap-2.5">
+  <span class="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-500/25">
+    <i data-lucide="hexagon" class="h-5 w-5"></i>
+  </span>
+  <span class="text-lg font-extrabold tracking-tight {{ 'text-white' if dark else 'text-slate-900' }}">
+    Profit<span class="text-indigo-600 {{ 'text-indigo-300' if dark else '' }}"> BI</span>
+  </span>
+</a>
+{%- endmacro %}
+
+{% macro icon(name, classes='h-5 w-5') -%}
+<i data-lucide="{{ name }}" class="{{ classes }}"></i>
+{%- endmacro %}

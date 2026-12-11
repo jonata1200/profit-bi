@@ -1,0 +1,33 @@
+{% if view.charts %}
+<div class="grid grid-cols-1 gap-4 xl:grid-cols-2 2xl:grid-cols-3">
+  {% for chart in view.charts %}
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div class="mb-3 flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <h3 class="truncate text-sm font-extrabold text-slate-950" title="{{ chart.config.title }}">{{ chart.config.title }}</h3>
+          <p class="mt-0.5 truncate text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+            {{ chart.config.yAggregation }} ~ {{ chart.config.yAxisColumn }} × {{ chart.config.xAxisColumn }}
+          </p>
+          {% if chart.config.description %}
+            <p class="mt-1 line-clamp-1 text-[10px] italic text-slate-400">{{ chart.config.description }}</p>
+          {% endif %}
+        </div>
+        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500"><i data-lucide="bar-chart-3" class="h-3.5 w-3.5"></i></span>
+      </div>
+      {% if chart.data_quality.invalid_ratio > 20 %}
+        <div class="mb-2 inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-1 text-[10px] font-bold text-amber-700">
+          <i data-lucide="alert-triangle" class="h-3 w-3"></i>
+          {{ chart.data_quality.invalid_ratio }}% de dados inválidos
+        </div>
+      {% endif %}
+      <div id="{{ chart.id }}" class="h-[300px] w-full"></div>
+    </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="rounded-2xl border border-dashed border-slate-200 bg-white px-6 py-14 text-center">
+  <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-400"><i data-lucide="bar-chart-3" class="h-6 w-6"></i></span>
+  <p class="mt-3 text-sm font-semibold text-slate-600">Nenhum gráfico disponível com os filtros atuais.</p>
+  <p class="mt-1 text-xs text-slate-400">Tente limpar os filtros ou regerar o layout com IA.</p>
+</div>
+{% endif %}

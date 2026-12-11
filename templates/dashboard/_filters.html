@@ -1,0 +1,37 @@
+{% if view.available_filters %}
+<form method="get" action="" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+  <div class="flex flex-col gap-3 lg:flex-row lg:items-end">
+    <div class="flex items-center gap-2 text-xs font-bold text-slate-700 lg:mb-2.5">
+      <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-500"><i data-lucide="filter" class="h-3.5 w-3.5"></i></span>
+      Filtros
+    </div>
+    <div class="grid flex-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {% for filter in view.available_filters %}
+        <div>
+          <label class="mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-400" for="filter-{{ loop.index }}">{{ filter.label }}</label>
+          <select
+            id="filter-{{ loop.index }}"
+            name="{{ filter.column_name }}"
+            onchange="this.form.submit()"
+            class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10"
+          >
+            <option value="all">Todos</option>
+            {% for option in filter.options %}
+              <option value="{{ option }}" {{ 'selected' if view.active_filters.get(filter.column_name) == option else '' }}>{{ option }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      {% endfor %}
+    </div>
+    {% if view.active_filters %}
+      <a href="?" class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-slate-700 lg:mb-0.5">
+        <i data-lucide="x" class="h-3.5 w-3.5"></i>
+        Limpar
+      </a>
+    {% endif %}
+  </div>
+  {% if view.active_filters %}
+    <p class="mt-3 text-[10px] font-medium text-slate-400">Mostrando {{ view.filtered_count }} de {{ view.total_count }} linhas após os filtros.</p>
+  {% endif %}
+</form>
+{% endif %}

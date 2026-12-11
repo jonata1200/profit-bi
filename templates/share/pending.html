@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "partials/logo.html" import logo, icon %}
+
+{% block title %}Dashboard em preparação — {{ app_name }}{% endblock %}
+
+{% block body %}
+<div class="flex min-h-screen flex-col bg-slate-50">
+  <header class="border-b border-slate-200 bg-white">
+    <div class="mx-auto flex h-16 max-w-5xl items-center px-4 sm:px-6">{{ logo() }}</div>
+  </header>
+  <main class="flex flex-1 items-center justify-center px-4 py-12">
+    <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-xl shadow-slate-900/5">
+      <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">{{ icon('sparkles', 'h-7 w-7') }}</span>
+      <h1 class="mt-5 text-xl font-extrabold text-slate-950">Dashboard em preparação</h1>
+      <p class="mt-2 text-sm leading-relaxed text-slate-500">O proprietário ainda está gerando este painel. Volte em alguns instantes.</p>
+      <a href="" class="mt-6 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-indigo-700">{{ icon('refresh-cw', 'h-4 w-4') }} Atualizar</a>
+    </div>
+  </main>
+</div>
+{% endblock %}

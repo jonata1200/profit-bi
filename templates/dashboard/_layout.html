@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% from "partials/logo.html" import logo, icon %}
+
+{% block body %}
+<div x-data="{ sidebarOpen: false }" class="min-h-screen bg-slate-50">
+  <div
+    x-show="sidebarOpen"
+    x-cloak
+    @click="sidebarOpen = false"
+    class="fixed inset-0 z-30 bg-slate-950/50 backdrop-blur-sm lg:hidden"
+  ></div>
+
+  <aside
+    class="fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col bg-slate-950 text-white transition-transform duration-200 lg:translate-x-0"
+    :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
+  >
+    <div class="flex h-16 items-center justify-between border-b border-white/10 px-5">
+      {{ logo(true) }}
+      <button @click="sidebarOpen = false" class="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white lg:hidden" aria-label="Fechar menu">
+        {{ icon('x', 'h-5 w-5') }}
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto px-3 py-5">
+      <div class="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">Workspace</div>
+      <nav class="space-y-1">
+        <a href="/dashboard" class="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition {{ 'bg-indigo-500/15 text-indigo-200' if active_page == 'dashboard' else 'text-slate-400 hover:bg-white/5 hover:text-white' }}">
+          <span class="flex h-8 w-8 items-center justify-center rounded-lg {{ 'bg-indigo-500 text-white' if active_page == 'dashboard' else 'bg-white/5 text-slate-400 group-hover:text-white' }}">{{ icon('layout-dashboard', 'h-4 w-4') }}</span>
+          Meus painéis
+        </a>
+        <a href="/dashboard/upload" class="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition {{ 'bg-indigo-500/15 text-indigo-200' if active_page == 'upload' else 'text-slate-400 hover:bg-white/5 hover:text-white' }}">
+          <span class="flex h-8 w-8 items-center justify-center rounded-lg {{ 'bg-indigo-500 text-white' if active_page == 'upload' else 'bg-white/5 text-slate-400 group-hover:text-white' }}">{{ icon('plus-circle', 'h-4 w-4') }}</span>
+          Novo painel
+        </a>
+        <a href="/dashboard/settings" class="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition {{ 'bg-indigo-500/15 text-indigo-200' if active_page == 'settings' else 'text-slate-400 hover:bg-white/5 hover:text-white' }}">
+          <span class="flex h-8 w-8 items-center justify-center rounded-lg {{ 'bg-indigo-500 text-white' if active_page == 'settings' else 'bg-white/5 text-slate-400 group-hover:text-white' }}">{{ icon('settings', 'h-4 w-4') }}</span>
+          Configurações
+        </a>
+      </nav>
+
+      <div class="mt-8 rounded-xl border border-white/10 bg-white/[0.03] p-4">
+        <div class="flex items-center gap-2 text-xs font-bold text-indigo-300">
+          {{ icon('sparkles', 'h-4 w-4') }}
+          IA pronta para usar
+        </div>
+        <p class="mt-2 text-xs leading-relaxed text-slate-400">Envie uma planilha e deixe a IA montar o layout do seu próximo painel.</p>
+        <a href="/dashboard/upload" class="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-500 px-3 py-2 text-xs font-bold text-white transition hover:bg-indigo-400">
+          Novo painel
+          {{ icon('arrow-right', 'h-3.5 w-3.5') }}
+        </a>
+      </div>
+    </div>
+
+    <div class="border-t border-white/10 p-4">
+      <div class="flex items-center gap-3">
+        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 text-sm font-extrabold text-white">
+          {{ user.name[:1]|upper if user else '?' }}
+        </span>
+        <div class="min-w-0 flex-1">
+          <div class="truncate text-sm font-bold text-white">{{ user.name if user else 'Usuário' }}</div>
+          <div class="truncate text-xs text-slate-500">{{ user.email if user else '' }}</div>
+        </div>
+        <form method="post" action="/logout">
+          {% include "partials/csrf.html" %}
+          <button type="submit" class="rounded-lg p-2 text-slate-500 transition hover:bg-white/10 hover:text-white" title="Sair" aria-label="Sair">
+            {{ icon('log-out', 'h-4 w-4') }}
+          </button>
+        </form>
+      </div>
+    </div>
+  </aside>
+
+  <div class="lg:pl-72">
+    <header class="sticky top-0 z-20 border-b border-slate-200 bg-white/80 backdrop-blur-xl">
+      <div class="flex h-16 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <div class="flex min-w-0 items-center gap-3">
+          <button @click="sidebarOpen = true" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900 lg:hidden" aria-label="Abrir menu">
+            {{ icon('menu', 'h-5 w-5') }}
+          </button>
+          <div class="min-w-0">
+            <h1 class="truncate text-lg font-extrabold tracking-tight text-slate-950">{% block page_title %}Dashboard{% endblock %}</h1>
+            <p class="hidden truncate text-xs text-slate-500 sm:block">{% block page_subtitle %}Gerencie seus painéis e dados{% endblock %}</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <a href="/dashboard/upload" class="hidden items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700 sm:inline-flex">
+            {{ icon('plus', 'h-4 w-4') }}
+            Novo painel
+          </a>
+          <a href="/dashboard/settings" class="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 text-xs font-extrabold text-white ring-2 ring-white">
+            {{ user.name[:1]|upper if user else '?' }}
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+      {% include "partials/flash.html" %}
+      {% block dashboard_content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}

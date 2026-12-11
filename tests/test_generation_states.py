@@ -1,0 +1,55 @@
+import uuid
+
+from conftest import create_dashboard, register_user
+from sqlalchemy import select
+
+from profit_bi.database import SessionLocal
+from profit_bi.models import Dashboard
+
+
+def test_pending_and_error_states_render(client):
+    assert register_user(client).status_code == 303
+    location = create_dashboard(client)
+    dataset_id = location.rsplit("/", 1)[-1]
+
+    db = SessionLocal()
+    try:
+        dashboard = db.scalar(
+            select(Dashboard).where(Dashboard.dataset_id == uuid.UUID(dataset_id))
+        )
+        dashboard.status = "pending"
+        db.commit()
+        dashboard_id = dashboard.id
+    finally:
+        db.close()
+
+    pending = client.get(location)
+    assert pending.status_code == 200
+    assert "A IA está analisando seus dados" in pending.text
+
+    status = client.get(f"/dashboard/bi/{dataset_id}/status")
+    assert status.status_code == 200
+    assert "Gerando layout executivo" in status.text
+
+    db = SessionLocal()
+    try:
+        dashboard = db.get(Dashboard, dashboard_id)
+        dashboard.status = "error"
+        dashboard.error_log = "Falha simulada para teste."
+        db.commit()
+    finally:
+        db.close()
+
+    error_page = client.get(location)
+    assert error_page.status_code == 200
+    assert "Não foi possível gerar o dashboard" in error_page.text
+    assert "Falha simulada para teste." in error_page.text
+
+
+def test_ready_status_returns_htmx_redirect(client):
+    assert register_user(client).status_code == 303
+    location = create_dashboard(client)
+    dataset_id = location.rsplit("/", 1)[-1]
+    response = client.get(f"/dashboard/bi/{dataset_id}/status")
+    assert response.status_code == 200
+    assert response.headers.get("HX-Redirect") == location

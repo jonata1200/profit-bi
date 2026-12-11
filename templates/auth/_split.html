@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "partials/logo.html" import logo, icon %}
+
+{% block body %}
+<div class="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
+  <aside class="relative hidden overflow-hidden bg-slate-950 p-12 text-white lg:flex lg:flex-col lg:justify-between">
+    <div class="absolute inset-0 bg-[radial-gradient(70%_60%_at_20%_10%,rgba(99,102,241,0.35),transparent),radial-gradient(50%_50%_at_90%_90%,rgba(6,182,212,0.18),transparent)]"></div>
+    <div class="relative">
+      {{ logo(true) }}
+      <div class="mt-20 max-w-md">
+        <div class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-indigo-200">
+          {{ icon('sparkles', 'h-3.5 w-3.5') }}
+          Business Intelligence com IA
+        </div>
+        <h1 class="mt-6 text-4xl font-extrabold leading-tight tracking-tight">
+          Dados que viram
+          <span class="bg-gradient-to-r from-indigo-300 to-cyan-300 bg-clip-text text-transparent">decisões.</span>
+        </h1>
+        <p class="mt-5 text-base leading-relaxed text-slate-400">
+          Envie uma planilha e receba um dashboard executivo completo, com KPIs, gráficos e filtros prontos para compartilhar.
+        </p>
+        <ul class="mt-8 space-y-3 text-sm text-slate-300">
+          <li class="flex items-center gap-3"><span class="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-500/20 text-indigo-300">{{ icon('check', 'h-3.5 w-3.5') }}</span> Dashboards autogerados por IA</li>
+          <li class="flex items-center gap-3"><span class="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-500/20 text-indigo-300">{{ icon('check', 'h-3.5 w-3.5') }}</span> Workspaces isolados por empresa</li>
+          <li class="flex items-center gap-3"><span class="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-500/20 text-indigo-300">{{ icon('check', 'h-3.5 w-3.5') }}</span> Links públicos com senha e expiração</li>
+        </ul>
+      </div>
+    </div>
+    <div class="relative flex items-center justify-between text-xs text-slate-500">
+      <span>© {{ current_year }} Profit BI</span>
+      <div class="flex gap-4">
+        <a href="/terms" class="hover:text-slate-300">Termos</a>
+        <a href="/privacy" class="hover:text-slate-300">Privacidade</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="flex items-center justify-center bg-slate-50 px-4 py-10 sm:px-8">
+    <div class="w-full max-w-md">
+      <div class="mb-8 lg:hidden">{{ logo() }}</div>
+      {% include "partials/flash.html" %}
+      {% block auth_content %}{% endblock %}
+      <p class="mt-8 text-center text-xs text-slate-400">
+        Ao continuar, você concorda com os
+        <a href="/terms" class="font-semibold text-indigo-600 hover:underline">Termos de Uso</a>
+        e a
+        <a href="/privacy" class="font-semibold text-indigo-600 hover:underline">Política de Privacidade</a>.
+      </p>
+    </div>
+  </main>
+</div>
+{% endblock %}

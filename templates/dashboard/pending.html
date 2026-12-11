@@ -1,0 +1,41 @@
+{% extends "dashboard/_layout.html" %}
+{% from "partials/logo.html" import icon %}
+
+{% block title %}{{ dataset.name }} — {{ app_name }}{% endblock %}
+{% block page_title %}{{ dataset.name }}{% endblock %}
+{% block page_subtitle %}Gerando dashboard com IA{% endblock %}
+
+{% block dashboard_content %}
+<div class="space-y-5">
+  <div class="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex min-w-0 items-center gap-3">
+      <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-500/20">{{ icon('bar-chart-3', 'h-5 w-5') }}</span>
+      <div class="min-w-0">
+        <h2 class="truncate text-base font-extrabold text-slate-950">{{ dataset.name }}</h2>
+        <p class="mt-0.5 text-xs text-slate-500">{{ dataset.original_filename or 'Planilha' }} · {{ "{:,}".format(dataset.row_count or 0).replace(",", ".") }} linhas</p>
+      </div>
+    </div>
+    <span class="inline-flex items-center gap-1.5 self-start rounded-full bg-amber-50 px-3 py-1.5 text-[10px] font-bold text-amber-700">
+      <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-500"></span>
+      Processando
+    </span>
+  </div>
+
+  {% include "dashboard/_generation_pending.html" %}
+
+  <div class="grid gap-3 sm:grid-cols-3">
+    <div class="rounded-xl border border-slate-200 bg-white p-4">
+      <div class="flex items-center gap-2 text-xs font-bold text-slate-700">{{ icon('database', 'h-4 w-4 text-indigo-500') }} Dados persistidos</div>
+      <p class="mt-2 text-xs leading-relaxed text-slate-500">As linhas já estão no seu workspace e podem ser filtradas depois.</p>
+    </div>
+    <div class="rounded-xl border border-slate-200 bg-white p-4">
+      <div class="flex items-center gap-2 text-xs font-bold text-slate-700">{{ icon('brain-circuit', 'h-4 w-4 text-violet-500') }} Análise semântica</div>
+      <p class="mt-2 text-xs leading-relaxed text-slate-500">A IA classifica colunas e identifica o contexto do negócio.</p>
+    </div>
+    <div class="rounded-xl border border-slate-200 bg-white p-4">
+      <div class="flex items-center gap-2 text-xs font-bold text-slate-700">{{ icon('layout-dashboard', 'h-4 w-4 text-cyan-500') }} Layout executivo</div>
+      <p class="mt-2 text-xs leading-relaxed text-slate-500">KPIs, gráficos e filtros são montados automaticamente.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

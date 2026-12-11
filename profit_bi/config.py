@@ -1,0 +1,88 @@
+from functools import lru_cache
+
+from pydantic import AliasChoices, Field, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Configuração tipada da aplicação.
+
+    Aceita os nomes novos (SECRET_KEY, BASE_URL) e também os nomes da versão
+    Next.js (BETTER_AUTH_SECRET, NEXT_PUBLIC_BASE_URL) para facilitar a migração.
+    """
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        case_sensitive=False,
+        extra="ignore",
+    )
+
+    app_name: str = "Profit BI"
+    environment: str = "development"
+
+    secret_key: str = Field(
+        min_length=32,
+        validation_alias=AliasChoices("SECRET_KEY", "BETTER_AUTH_SECRET"),
+    )
+    database_url: str = Field(
+        default="postgresql+psycopg://profitbi:profitbi@localhost:5432/profitbi",
+        validation_alias=AliasChoices("DATABASE_URL"),
+    )
+    base_url: str = Field(
+        default="http://localhost:8000",
+        validation_alias=AliasChoices("BASE_URL", "NEXT_PUBLIC_BASE_URL", "BETTER_AUTH_URL"),
+    )
+
+    # Sessão
+    session_cookie_name: str = "profitbi_session"
+    session_max_age_seconds: int = 60 * 60 * 24 * 30
+    share_cookie_max_age_seconds: int = 60 * 60 * 24
+
+    # Limites
+    max_upload_size_mb: int = 10
+    max_rows: int = 50_000
+    max_dashboard_rows: int = 20_000
+    auto_create_tables: bool = True
+
+    # IA — Ollama Cloud / qualquer endpoint compatível com OpenAI
+    ollama_api_key: str | None = None
+    ollama_model: str = "gemma4:31b-cloud"
+    ollama_base_url: str = "https://ollama.com/v1"
+
+    # Google OAuth (pré-configurado para a próxima fase)
+    google_client_id: str | None = None
+    google_client_secret: str | None = None
+    google_redirect_uri: str | None = None
+    google_analytics_redirect_uri: str | None = None
+
+    # Meta Ads (próxima fase)
+    meta_app_id: str | None = None
+    meta_app_secret: str | None = None
+    meta_redirect_uri: str | None = None
+
+    @field_validator("database_url")
+    @classmethod
+    def _normalize_database_url(cls, value: str) -> str:
+        value = value.strip()
+        if value.startswith("postgres://"):
+            return value.replace("postgres://", "postgresql+psycopg://", 1)
+        if value.startswith("postgresql://"):
+            return value.replace("postgresql://", "postgresql+psycopg://", 1)
+        return value
+
+    @property
+    def is_production(self) -> bool:
+        return self.environment.lower() in {"production", "prod"}
+
+    @property
+    def ai_configured(self) -> bool:
+        return bool(self.ollama_api_key and self.ollama_api_key != "dummy")
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
+
+
+settings = get_settings()

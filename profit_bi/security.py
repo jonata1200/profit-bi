@@ -1,0 +1,143 @@
+import hashlib
+import hmac
+import secrets
+from datetime import UTC, datetime, timedelta
+
+from email_validator import EmailNotValidError, validate_email
+from fastapi import HTTPException, Request, Response
+from pwdlib import PasswordHash
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from .config import settings
+from .models import User, UserSession
+
+_password_hash = PasswordHash.recommended()
+
+
+def utcnow() -> datetime:
+    return datetime.now(UTC)
+
+
+def hash_password(password: str) -> str:
+    return _password_hash.hash(password)
+
+
+def verify_password(password: str, password_hash: str) -> bool:
+    try:
+        return _password_hash.verify(password, password_hash)
+    except Exception:  # noqa: BLE001 - hash inválido/corrompido deve negar o login
+        return False
+
+
+def generate_token(nbytes: int = 32) -> str:
+    return secrets.token_urlsafe(nbytes)
+
+
+def hash_token(token: str) -> str:
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def normalize_email(value: str) -> str | None:
+    try:
+        return validate_email(value.strip(), check_deliverability=False).normalized.lower()
+    except EmailNotValidError:
+        return None
+
+
+def validate_password(password: str) -> str | None:
+    if len(password) < 8:
+        return "A senha deve ter pelo menos 8 caracteres."
+    return None
+
+
+def client_ip(request: Request) -> str:
+    forwarded = request.headers.get("x-forwarded-for")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
+
+def create_session(db: Session, user: User, request: Request) -> tuple[str, UserSession]:
+    token = generate_token()
+    session = UserSession(
+        user_id=user.id,
+        token_hash=hash_token(token),
+        csrf_token=generate_token(),
+        expires_at=utcnow() + timedelta(seconds=settings.session_max_age_seconds),
+        ip_address=client_ip(request)[:64],
+        user_agent=(request.headers.get("user-agent") or "")[:1000],
+    )
+    db.add(session)
+    db.commit()
+    db.refresh(session)
+    return token, session
+
+
+def get_session_by_token(db: Session, token: str | None) -> UserSession | None:
+    if not token:
+        return None
+    session = db.scalar(
+        select(UserSession).where(
+            UserSession.token_hash == hash_token(token),
+            UserSession.expires_at > utcnow(),
+        )
+    )
+    if session is None:
+        return None
+    return session
+
+
+def set_session_cookie(response: Response, token: str) -> None:
+    response.set_cookie(
+        key=settings.session_cookie_name,
+        value=token,
+        max_age=settings.session_max_age_seconds,
+        httponly=True,
+        secure=settings.is_production,
+        samesite="lax",
+        path="/",
+    )
+
+
+def clear_session_cookie(response: Response) -> None:
+    response.delete_cookie(settings.session_cookie_name, path="/")
+
+
+async def verify_csrf(request: Request, session: UserSession) -> None:
+    token = request.headers.get("x-csrf-token")
+    if not token:
+        form = await request.form()
+        token = form.get("csrf_token")
+    if not isinstance(token, str) or not hmac.compare_digest(token, session.csrf_token):
+        raise HTTPException(status_code=403, detail="Token CSRF inválido. Recarregue a página.")
+
+
+def share_cookie_name(token: str) -> str:
+    return f"profitbi_share_{token}"
+
+
+def sign_share_access(token: str) -> str:
+    return hmac.new(
+        settings.secret_key.encode("utf-8"),
+        f"share:{token}".encode(),
+        hashlib.sha256,
+    ).hexdigest()
+
+
+def verify_share_access(token: str, value: str | None) -> bool:
+    if not value:
+        return False
+    return hmac.compare_digest(value, sign_share_access(token))
+
+
+def set_share_cookie(response: Response, token: str) -> None:
+    response.set_cookie(
+        key=share_cookie_name(token),
+        value=sign_share_access(token),
+        max_age=settings.share_cookie_max_age_seconds,
+        httponly=True,
+        secure=settings.is_production,
+        samesite="lax",
+        path="/",
+    )
