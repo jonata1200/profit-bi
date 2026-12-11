@@ -11,7 +11,8 @@ COPY profit_bi ./profit_bi
 RUN pip install --upgrade pip && pip install .
 
 COPY . .
+RUN chmod +x /app/docker-entrypoint.sh
 
 EXPOSE 8000
 
-CMD ["uvicorn", "profit_bi.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]
+ENTRYPOINT ["/app/docker-entrypoint.sh"]

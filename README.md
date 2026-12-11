@@ -152,7 +152,7 @@ DATABASE_URL="postgresql+psycopg://profitbi:profitbi@localhost:5432/profitbi"
 
 Crie o banco, copie a connection string para `DATABASE_URL` e rode `uv run alembic upgrade head`.
 
-> Em desenvolvimento, `AUTO_CREATE_TABLES=true` cria as tabelas automaticamente no boot. Em produção, prefira `AUTO_CREATE_TABLES=false` e execute as migrations do Alembic.
+> O fluxo recomendado é `AUTO_CREATE_TABLES=false` + `alembic upgrade head` antes de subir a aplicação. O Docker Compose já executa as migrations automaticamente no entrypoint. Não use `AUTO_CREATE_TABLES=true` e Alembic ao mesmo tempo para evitar conflito de criação de tabelas.
 
 ### Executar
 
