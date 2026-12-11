@@ -1,4 +1,8 @@
-from profit_bi.services.aggregation import aggregate_chart_data, build_dashboard_view
+from profit_bi.services.aggregation import (
+    aggregate_chart_data,
+    aggregate_kpi,
+    build_dashboard_view,
+)
 
 ROWS = [
     {"data": "01/01/2026", "produto": "Camiseta", "valor": 100},
@@ -58,6 +62,35 @@ def test_filters_apply():
     assert view["kpis"][0]["numeric_value"] == 250
     assert view["active_filters"] == {"produto": "Camiseta"}
     assert {item["label"] for item in view["available_filters"]} == {"Produto"}
+
+
+def test_count_kpi_counts_non_null_values_by_default():
+    rows = [{"produto": "A", "valor": None}, {"produto": "B", "valor": 10}]
+    kpi = aggregate_kpi(
+        rows,
+        {
+            "title": "Valores preenchidos",
+            "metricColumn": "valor",
+            "aggregation": "count",
+            "format": "number",
+        },
+    )
+    assert kpi["numeric_value"] == 1
+
+
+def test_count_rows_kpi_counts_all_rows():
+    rows = [{"produto": "A", "valor": None}, {"produto": "B", "valor": 10}]
+    kpi = aggregate_kpi(
+        rows,
+        {
+            "title": "Total de Registros",
+            "metricColumn": "valor",
+            "aggregation": "count",
+            "format": "number",
+            "countRows": True,
+        },
+    )
+    assert kpi["numeric_value"] == 2
 
 
 def test_dates_with_years_are_not_merged():

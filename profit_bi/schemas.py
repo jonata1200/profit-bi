@@ -27,6 +27,8 @@ class KPIConfig(APIModel):
     metric_column: str
     aggregation: Aggregation = "sum"
     format: KPIFormat = "number"
+    # true = conta todas as linhas; false = conta valores não nulos da coluna
+    count_rows: bool = False
 
 
 class ChartConfig(APIModel):

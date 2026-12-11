@@ -71,6 +71,7 @@ def generate_smart_dashboard(
                 metric_column=category_columns[0],
                 aggregation="count",
                 format="number",
+                count_rows=True,
             )
         )
 
@@ -254,13 +255,14 @@ Regras:
 3. Crie de 8 a 12 gráficos com variedade: line (temporal), bar (comparação), pie (proporção, máx. 6 fatias), area (séries temporais), scatter (correlação).
 4. Use APENAS colunas existentes na lista.
 5. Até 3 filtros usando colunas categóricas. NUNCA use "Aba_Origem" como filtro.
-6. RETORNE APENAS JSON VÁLIDO. Sem markdown, sem explicações.
+6. Para contar todas as linhas, use aggregation="count" e count_rows=true. Para contar apenas valores preenchidos de uma coluna, use count_rows=false.
+7. RETORNE APENAS JSON VÁLIDO. Sem markdown, sem explicações.
 
 Formato JSON:
 {{
   "business_type": "tipo de negócio",
   "kpis": [
-    {{ "title": "Título", "metric_column": "coluna", "aggregation": "sum|count|average|max|min", "format": "currency|number|percentage" }}
+    {{ "title": "Título", "metric_column": "coluna", "aggregation": "sum|count|average|max|min", "format": "currency|number|percentage", "count_rows": false }}
   ],
   "charts": [
     {{ "title": "Título", "type": "line|bar|area|pie|scatter", "xAxisColumn": "coluna_x", "yAxisColumn": "coluna_y", "yAggregation": "sum|count|average", "description": "descrição" }}

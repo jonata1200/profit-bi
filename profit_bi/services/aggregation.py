@@ -51,9 +51,15 @@ def aggregate_kpi(rows: list[dict], config: Mapping[str, Any]) -> dict:
     values = [parse_number(row.get(column)) for row in rows] if column else []
     total = sum(values)
     count = len(rows)
+    count_rows = bool(_get(config, "countRows", "count_rows", default=False))
 
     if aggregation == "count":
-        result = float(count)
+        if count_rows or not column:
+            result = float(count)
+        else:
+            result = float(
+                sum(1 for row in rows if row.get(column) not in (None, ""))
+            )
     elif aggregation == "average":
         result = total / count if count else 0.0
     elif aggregation == "max":
