@@ -98,6 +98,26 @@ def test_share_cookie_invalidated_after_password_change(client):
     assert "vendas" not in response.text.lower()
 
 
+def test_share_pages_have_noindex_and_no_store_headers(client):
+    assert register_user(client).status_code == 303
+    location = create_dashboard(client)
+    dataset_id = location.rsplit("/", 1)[-1]
+    csrf = csrf_from_html(client.get(location).text)
+    shared = client.post(
+        f"/dashboard/bi/{dataset_id}/share",
+        data={"csrf_token": csrf, "password": "", "expires_at": ""},
+        follow_redirects=False,
+    )
+    token = parse_qs(urlparse(shared.headers["location"]).query)["share_url"][0].rsplit("/", 1)[-1]
+    client.cookies.clear()
+
+    response = client.get(f"/share/{token}")
+    assert response.status_code == 200
+    assert response.headers["X-Robots-Tag"] == "noindex, nofollow"
+    assert response.headers["Cache-Control"] == "private, no-store"
+    assert 'name="robots" content="noindex,nofollow"' in response.text
+
+
 def test_share_without_password_is_public(client):
     assert register_user(client).status_code == 303
     location = create_dashboard(client)

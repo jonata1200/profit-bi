@@ -72,6 +72,13 @@ async def security_headers(request: Request, call_next):
     response.headers.setdefault("X-Frame-Options", "DENY")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+
+    path = request.url.path
+    if path.startswith("/share/"):
+        response.headers["X-Robots-Tag"] = "noindex, nofollow"
+        response.headers["Cache-Control"] = "private, no-store"
+    elif path.startswith("/dashboard/"):
+        response.headers["Cache-Control"] = "private, no-store"
     return response
 
 

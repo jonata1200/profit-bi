@@ -2,6 +2,7 @@
 {% from "partials/logo.html" import logo, icon %}
 
 {% block title %}{{ dataset.name if dataset else 'Dashboard' }} — {{ app_name }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex,nofollow" />{% endblock %}
 
 {% block body %}
 <div class="min-h-screen bg-slate-50">
