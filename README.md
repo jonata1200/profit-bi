@@ -36,7 +36,7 @@ Esta é a **versão Python** do projeto, migrada da stack original Next.js/React
 - 📤 **Upload de CSV/XLSX/XLS** — parsing no servidor com pandas, limite de 10 MB e 50 mil linhas
 - 🧹 **ETL automático** — limpeza de linhas, normalização de números brasileiros, datas e múltiplas abas
 - 🧭 **Mapeamento de colunas** — revise número/data/texto/ignorar antes de processar
-- 🤖 **Dashboards por IA** — Ollama Cloud (API compatível com OpenAI) ou fallback determinístico
+- 🤖 **Dashboards por IA** — OpenCode Go (`deepseek-v4.1-flash`, API compatível com OpenAI) ou fallback determinístico
 - 📊 **KPIs e gráficos** — linha, área, barra, pizza e dispersão com Plotly
 - 🔎 **Filtros dinâmicos** — filtros categóricos via query string
 - 🔗 **Link público** — token único, senha com Argon2, expiração e contador de visualizações
@@ -56,7 +56,7 @@ flowchart LR
     subgraph ETL["ETL + IA"]
         B[FastAPI<br/>upload]
         C[pandas<br/>limpeza + tipos]
-        D[LLM<br/>Ollama Cloud]
+        D[LLM<br/>OpenCode Go]
         E[Layout JSON<br/>KPIs + gráficos + filtros]
     end
 
@@ -103,7 +103,7 @@ flowchart LR
 | **Gráficos** | Plotly (Python gera as figuras; Plotly.js renderiza) |
 | **Banco** | PostgreSQL + SQLAlchemy 2.0 + Alembic |
 | **ETL** | pandas, openpyxl, xlrd |
-| **IA** | OpenAI Python SDK → Ollama Cloud (ou endpoint compatível) |
+| **IA** | OpenAI Python SDK → OpenCode Go (OpenAI-compatible; Ollama opcional) |
 | **Autenticação** | pwdlib/Argon2, sessões em banco, CSRF token |
 | **Qualidade** | Pytest, Ruff, Docker, uv |
 
@@ -173,7 +173,7 @@ uv run profit-bi
 
 ```bash
 cp .env.example .env
-# edite SECRET_KEY (obrigatório) e, se quiser, OLLAMA_API_KEY
+# edite SECRET_KEY (obrigatório) e, se quiser, OPENCODE_API_KEY
 docker compose up --build
 ```
 
@@ -209,9 +209,13 @@ Validadas com Pydantic Settings em `profit_bi/config.py`. Copie `.env.example` c
 | `TRUST_PROXY_HEADERS` | — | Confia em `X-Forwarded-For` apenas atrás de proxy confiável |
 | `TRUSTED_PROXY_COUNT` | — | Número de proxies confiáveis (padrão: `1`) |
 | `WEB_CONCURRENCY` | — | Workers do Uvicorn no Docker (padrão: `2`) |
-| `OLLAMA_API_KEY` | — | Chave da Ollama Cloud |
-| `OLLAMA_MODEL` | — | Padrão: `gemma4:31b-cloud` |
-| `OLLAMA_BASE_URL` | — | Padrão: `https://ollama.com/v1` |
+| `AI_PROVIDER` | — | `opencode` (padrão) ou `ollama` |
+| `OPENCODE_API_KEY` | — | Chave pessoal/service account do OpenCode Go |
+| `OPENCODE_BASE_URL` | — | Padrão: `https://opencode.ai/inference/go/openai/v1` |
+| `OPENCODE_MODEL` | — | Padrão: `deepseek-v4.1-flash` |
+| `OLLAMA_API_KEY` | — | Alternativa opcional: chave da Ollama Cloud |
+| `OLLAMA_MODEL` | — | Alternativa: `gemma4:31b-cloud` |
+| `OLLAMA_BASE_URL` | — | Alternativa: `https://ollama.com/v1` |
 | `AI_REQUEST_TIMEOUT_SECONDS` / `AI_MAX_RETRIES` | — | Timeout e retry da chamada à IA |
 | `AI_GENERATION_TIMEOUT_SECONDS` | — | Tempo máximo antes de recuperar geração travada |
 | `AI_SAMPLE_ROWS` / `AI_INCLUDE_SAMPLE_VALUES` | — | Quantidade de linhas e envio de valores à IA |
@@ -222,7 +226,21 @@ Validadas com Pydantic Settings em `profit_bi/config.py`. Copie `.env.example` c
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | — | Google OAuth (próxima fase) |
 | `META_APP_ID` / `META_APP_SECRET` | — | Meta Ads (próxima fase) |
 
-> Sem `OLLAMA_API_KEY`, o app usa o gerador determinístico de dashboards. Para Ollama local, use `OLLAMA_BASE_URL="http://localhost:11434/v1"`.
+> Sem `OPENCODE_API_KEY`, o app usa o gerador determinístico de dashboards. Para usar Ollama local/cloud, defina `AI_PROVIDER="ollama"` e configure `OLLAMA_API_KEY`/`OLLAMA_BASE_URL`.
+
+### OpenCode Go
+
+1. Assine Go, Go Plus ou Go Teams em [opencode.ai/console](https://opencode.ai/console).
+2. Crie uma **personal API key** em Console → API keys.
+3. No `.env`:
+
+```env
+AI_PROVIDER="opencode"
+OPENCODE_API_KEY="oc_sk_..."
+OPENCODE_MODEL="deepseek-v4.1-flash"
+```
+
+A aplicação usa o endpoint OpenAI-compatible `https://opencode.ai/inference/go/openai/v1`, envia o header `x-opencode-session` estável por dashboard e usa o modelo configurado em `OPENCODE_MODEL`. A lista de modelos Go pode ser consultada em `https://opencode.ai/inference/go/v1/models`.
 
 ---
 

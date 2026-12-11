@@ -60,7 +60,11 @@ class Settings(BaseSettings):
     trust_proxy_headers: bool = False
     trusted_proxy_count: int = Field(default=1, ge=1)
 
-    # IA — Ollama Cloud / qualquer endpoint compatível com OpenAI
+    # IA — OpenCode Go (padrão) ou Ollama (opcional)
+    ai_provider: Literal["opencode", "ollama"] = "opencode"
+    opencode_api_key: str | None = None
+    opencode_model: str = "deepseek-v4.1-flash"
+    opencode_base_url: str = "https://opencode.ai/inference/go/openai/v1"
     ollama_api_key: str | None = None
     ollama_model: str = "gemma4:31b-cloud"
     ollama_base_url: str = "https://ollama.com/v1"
@@ -87,6 +91,12 @@ class Settings(BaseSettings):
         normalized = _http_url.validate_python(str(value).strip())
         return str(normalized).rstrip("/")
 
+    @field_validator("opencode_base_url", "ollama_base_url", mode="before")
+    @classmethod
+    def _validate_ai_base_url(cls, value: str) -> str:
+        normalized = _http_url.validate_python(str(value).strip())
+        return str(normalized).rstrip("/")
+
     @field_validator("database_url")
     @classmethod
     def _normalize_database_url(cls, value: str) -> str:
@@ -102,8 +112,26 @@ class Settings(BaseSettings):
         return self.environment.lower() in {"production", "prod"}
 
     @property
+    def ai_api_key(self) -> str | None:
+        if self.ai_provider == "opencode":
+            return self.opencode_api_key
+        return self.ollama_api_key
+
+    @property
+    def ai_base_url(self) -> str:
+        if self.ai_provider == "opencode":
+            return self.opencode_base_url
+        return self.ollama_base_url
+
+    @property
+    def ai_model(self) -> str:
+        if self.ai_provider == "opencode":
+            return self.opencode_model
+        return self.ollama_model
+
+    @property
     def ai_configured(self) -> bool:
-        return bool(self.ollama_api_key and self.ollama_api_key != "dummy")
+        return bool(self.ai_api_key and self.ai_api_key != "dummy")
 
 
 @lru_cache

@@ -242,6 +242,7 @@ def generate_ai_layout(
     analysis: list[dict],
     sample: list[dict],
     sheets: list[str],
+    session_id: str | None = None,
 ) -> DashboardLayout | None:
     if not settings.ai_configured:
         return None
@@ -287,14 +288,19 @@ Formato JSON:
 }}"""
 
     try:
+        extra_headers: dict[str, str] = {}
+        if settings.ai_provider == "opencode":
+            extra_headers["x-opencode-session"] = session_id or f"profit-bi-{uuid.uuid4()}"
+
         client = OpenAI(
-            api_key=settings.ollama_api_key,
-            base_url=settings.ollama_base_url,
+            api_key=settings.ai_api_key,
+            base_url=settings.ai_base_url,
             timeout=settings.ai_request_timeout_seconds,
             max_retries=settings.ai_max_retries,
+            default_headers={"User-Agent": "profit-bi/0.2.0"},
         )
         response = client.chat.completions.create(
-            model=settings.ollama_model,
+            model=settings.ai_model,
             messages=[
                 {
                     "role": "system",
@@ -307,6 +313,7 @@ Formato JSON:
                 {"role": "user", "content": prompt},
             ],
             temperature=0.15,
+            extra_headers=extra_headers or None,
         )
         content = response.choices[0].message.content or ""
         layout = DashboardLayout.model_validate(_extract_json(content))
@@ -382,7 +389,13 @@ def build_dashboard_from_dataset(dashboard_id: str) -> None:
         if not columns:
             raise ValueError("Nenhuma coluna encontrada no dataset.")
 
-        layout = generate_ai_layout(columns, analysis, rows[:20], sheets)
+        layout = generate_ai_layout(
+            columns,
+            analysis,
+            rows[:20],
+            sheets,
+            session_id=f"profit-bi-{dashboard_uuid}",
+        )
         if layout is None:
             layout = generate_smart_dashboard(columns, analysis, rows[:20], sheets)
 
