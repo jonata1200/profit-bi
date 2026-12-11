@@ -45,6 +45,13 @@ class Settings(BaseSettings):
     max_dashboard_rows: int = 20_000
     auto_create_tables: bool = True
 
+    # Rate limiting distribuído (opcional; sem Redis usa memória local)
+    redis_url: str | None = None
+
+    # Só confie em X-Forwarded-For quando houver um proxy reverso confiável.
+    trust_proxy_headers: bool = False
+    trusted_proxy_count: int = Field(default=1, ge=1)
+
     # IA — Ollama Cloud / qualquer endpoint compatível com OpenAI
     ollama_api_key: str | None = None
     ollama_model: str = "gemma4:31b-cloud"

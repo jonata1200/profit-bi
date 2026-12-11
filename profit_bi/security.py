@@ -52,9 +52,15 @@ def validate_password(password: str) -> str | None:
 
 
 def client_ip(request: Request) -> str:
-    forwarded = request.headers.get("x-forwarded-for")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
+    if settings.trust_proxy_headers:
+        forwarded = request.headers.get("x-forwarded-for")
+        if forwarded:
+            parts = [part.strip() for part in forwarded.split(",") if part.strip()]
+            if parts:
+                # O proxy confiável acrescenta o IP real ao final. Com N proxies
+                # confiáveis, o cliente é o N-ésimo valor a partir da direita.
+                index = -min(settings.trusted_proxy_count, len(parts))
+                return parts[index]
     return request.client.host if request.client else "unknown"
 
 
