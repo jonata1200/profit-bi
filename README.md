@@ -17,6 +17,7 @@ Arraste uma planilha. Em segundos, um LLM projeta KPIs, gráficos e filtros — 
 [![License](https://img.shields.io/badge/license-MIT-green?style=for-the-badge)](#-licença)
 
 ![Status](https://img.shields.io/badge/status-MVP%20Python-brightgreen?style=for-the-badge)
+[![CI](https://github.com/jonata1200/profit-bi/actions/workflows/ci.yml/badge.svg)](https://github.com/jonata1200/profit-bi/actions/workflows/ci.yml)
 
 </div>
 
@@ -202,10 +203,22 @@ Validadas com Pydantic Settings em `profit_bi/config.py`. Copie `.env.example` c
 | `DATABASE_URL` | ✅ | Connection string PostgreSQL (`postgresql+psycopg://...`) |
 | `BASE_URL` | — | URL pública da aplicação (padrão: `http://localhost:8000`) |
 | `ENVIRONMENT` | — | `development` ou `production` |
-| `AUTO_CREATE_TABLES` | — | Cria tabelas no boot (padrão: `true`) |
+| `AUTO_CREATE_TABLES` | — | Cria tabelas no boot (padrão: `false`; use Alembic) |
+| `POSTGRES_PASSWORD` | — | Senha do PostgreSQL no Docker Compose |
+| `REDIS_URL` | — | Rate limit distribuído (ex.: `redis://redis:6379/0`) |
+| `TRUST_PROXY_HEADERS` | — | Confia em `X-Forwarded-For` apenas atrás de proxy confiável |
+| `TRUSTED_PROXY_COUNT` | — | Número de proxies confiáveis (padrão: `1`) |
+| `WEB_CONCURRENCY` | — | Workers do Uvicorn no Docker (padrão: `2`) |
 | `OLLAMA_API_KEY` | — | Chave da Ollama Cloud |
 | `OLLAMA_MODEL` | — | Padrão: `gemma4:31b-cloud` |
 | `OLLAMA_BASE_URL` | — | Padrão: `https://ollama.com/v1` |
+| `AI_REQUEST_TIMEOUT_SECONDS` / `AI_MAX_RETRIES` | — | Timeout e retry da chamada à IA |
+| `AI_GENERATION_TIMEOUT_SECONDS` | — | Tempo máximo antes de recuperar geração travada |
+| `AI_SAMPLE_ROWS` / `AI_INCLUDE_SAMPLE_VALUES` | — | Quantidade de linhas e envio de valores à IA |
+| `NUMBER_LOCALE` | — | `pt-BR` (padrão) ou `en-US` |
+| `UPLOAD_TEMP_TTL_HOURS` | — | TTL dos uploads temporários (padrão: `24`) |
+| `DASHBOARD_PAGE_SIZE` | — | Itens por página na lista de painéis (padrão: `12`) |
+| `VIEW_CACHE_TTL_SECONDS` | — | TTL do cache de agregações (padrão: `60`) |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | — | Google OAuth (próxima fase) |
 | `META_APP_ID` / `META_APP_SECRET` | — | Meta Ads (próxima fase) |
 
@@ -226,7 +239,7 @@ profit-bi/
 │   ├── security.py          # Argon2, sessões, CSRF, cookies de share
 │   ├── dependencies.py      # usuário/sessão atual
 │   ├── routers/             # auth, dashboard, share
-│   └── services/            # ai, aggregation, etl, rate_limit, workspaces
+│   └── services/            # ai, aggregation, etl, rate_limit, view_cache, workspaces
 ├── templates/               # Jinja2 (landing, auth, dashboard, share, legal, erros)
 ├── static/                  # CSS, JS, logo e favicon
 ├── tests/                   # Pytest
@@ -254,9 +267,10 @@ profit-bi/
 - [ ] Histórico de versões na interface
 - [ ] Integrações Google Sheets, Google Analytics e Meta Ads
 - [ ] Troca de senha e avatar
-- [ ] Rate limiting com Redis
+- [x] Rate limiting com Redis (fallback em memória)
 - [ ] Worker assíncrono (Celery/RQ) para gerações longas
-- [ ] CI/CD e deploy automatizado
+- [x] CI com PostgreSQL e validação de migrations
+- [ ] CD/deploy automatizado
 - [ ] Exportação para PDF
 - [ ] Tema escuro
 
@@ -273,7 +287,7 @@ profit-bi/
 - CSP/HSTS em produção, `noindex` em links públicos e dependências de CDN fixadas com **SRI**.
 - A IA recebe apenas schema, classificação e uma pequena amostra — não o dataset completo. Defina `AI_INCLUDE_SAMPLE_VALUES=false` para enviar somente o schema, sem valores.
 
-> **Nota:** o rate limiting em memória é adequado para uma única instância. Para múltiplos workers/instâncias, troque por Redis.
+> **Nota:** sem `REDIS_URL`, o rate limiting usa memória local e é adequado para uma única instância. Com Redis, o contador é compartilhado entre workers/instâncias.
 
 ---
 
