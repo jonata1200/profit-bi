@@ -1,5 +1,7 @@
 from conftest import csrf_from_html, register_user
 
+from profit_bi.config import settings
+
 CSV_CONTENT = """data,produto,valor
 01/01/2026,Camiseta,100
 02/01/2026,Calça,250
@@ -53,6 +55,21 @@ def test_upload_preview_and_process(client):
     assert bi_page.status_code == 200
     assert "Total valor" in bi_page.text or "Total de Registros" in bi_page.text
     assert "chart-0" in bi_page.text
+
+
+def test_upload_rejects_oversized_file_before_reading(client, monkeypatch):
+    assert register_user(client).status_code == 303
+    csrf = csrf_from_html(client.get("/dashboard").text)
+    monkeypatch.setattr(settings, "max_upload_size_mb", 1)
+
+    oversized = b"a,b\n" + (b"x,y\n" * 300_000)  # ~1,2 MB
+    response = client.post(
+        "/dashboard/upload",
+        files={"file": ("grande.csv", oversized, "text/csv")},
+        data={"csrf_token": csrf},
+    )
+    assert response.status_code == 413
+    assert "Arquivo muito grande" in response.text
 
 
 def test_upload_rejects_invalid_extension(client):

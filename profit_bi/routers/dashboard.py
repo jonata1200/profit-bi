@@ -80,6 +80,27 @@ def _clean_color(value: str | None, fallback: str) -> str:
     return fallback
 
 
+def _upload_error(
+    request: Request,
+    session: UserSession,
+    message: str,
+    status_code: int = 400,
+):
+    return templates.TemplateResponse(
+        request,
+        "dashboard/upload.html",
+        base_context(
+            request,
+            session,
+            active_page="upload",
+            error=message,
+            max_upload_size_mb=settings.max_upload_size_mb,
+            max_rows=settings.max_rows,
+        ),
+        status_code=status_code,
+    )
+
+
 @router.get("")
 def dashboard_home(
     request: Request,
@@ -148,38 +169,38 @@ async def upload_file(
     await verify_csrf(request, session)
     user = session.user
     if not check_rate_limit(f"upload:{user.id}", 10, 60):
-        return templates.TemplateResponse(
+        return _upload_error(
             request,
-            "dashboard/upload.html",
-            base_context(
-                request,
-                session,
-                active_page="upload",
-                error="Muitos uploads em sequência. Aguarde um minuto.",
-                max_upload_size_mb=settings.max_upload_size_mb,
-                max_rows=settings.max_rows,
-            ),
+            session,
+            "Muitos uploads em sequência. Aguarde um minuto.",
             status_code=429,
         )
 
+    max_bytes = settings.max_upload_size_mb * 1024 * 1024
+    if file.size is not None and file.size > max_bytes:
+        return _upload_error(
+            request,
+            session,
+            f"Arquivo muito grande. Máximo de {settings.max_upload_size_mb} MB.",
+            status_code=413,
+        )
+
     filename = file.filename or "arquivo"
-    content = await file.read()
+    # Lê no máximo max_bytes + 1 para detectar arquivos maiores sem carregar
+    # o conteúdo inteiro na memória.
+    content = await file.read(max_bytes + 1)
+    if len(content) > max_bytes:
+        return _upload_error(
+            request,
+            session,
+            f"Arquivo muito grande. Máximo de {settings.max_upload_size_mb} MB.",
+            status_code=413,
+        )
+
     try:
         parsed = parse_upload(filename, content)
     except ETLError as exc:
-        return templates.TemplateResponse(
-            request,
-            "dashboard/upload.html",
-            base_context(
-                request,
-                session,
-                active_page="upload",
-                error=str(exc),
-                max_upload_size_mb=settings.max_upload_size_mb,
-                max_rows=settings.max_rows,
-            ),
-            status_code=400,
-        )
+        return _upload_error(request, session, str(exc), status_code=400)
 
     primary = _clean_color(primary_color, "#4F46E5")
     secondary = _clean_color(secondary_color, "#06B6D4")
