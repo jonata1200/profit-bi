@@ -297,10 +297,16 @@ def build_dashboard_view(
         if not aggregated["data"]:
             continue
         chart_type = (_get(config, "type", default="bar") or "bar").lower()
+        if chart_type == "pie" and any(
+            item["y_value"] < 0 for item in aggregated["data"]
+        ):
+            # Plotly não representa proporções negativas corretamente.
+            chart_type = "bar"
+        chart_config = {**aggregated["config"], "type": chart_type}
         charts.append(
             {
                 "id": f"chart-{index}",
-                "config": aggregated["config"],
+                "config": chart_config,
                 "data": aggregated["data"],
                 "data_quality": aggregated["data_quality"],
                 "figure": build_plotly_figure(

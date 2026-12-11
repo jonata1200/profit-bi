@@ -64,6 +64,29 @@ def test_filters_apply():
     assert {item["label"] for item in view["available_filters"]} == {"Produto"}
 
 
+def test_pie_with_negative_values_falls_back_to_bar():
+    rows = [
+        {"produto": "A", "valor": -10},
+        {"produto": "B", "valor": 20},
+    ]
+    layout = {
+        "kpis": [],
+        "charts": [
+            {
+                "title": "Proporção",
+                "type": "pie",
+                "xAxisColumn": "produto",
+                "yAxisColumn": "valor",
+                "yAggregation": "sum",
+            }
+        ],
+        "filters": [],
+    }
+    view = build_dashboard_view(rows, layout, {})
+    assert view["charts"][0]["config"]["type"] == "bar"
+    assert any(trace.get("type") == "bar" for trace in view["charts"][0]["figure"]["data"])
+
+
 def test_count_kpi_counts_non_null_values_by_default():
     rows = [{"produto": "A", "valor": None}, {"produto": "B", "valor": 10}]
     kpi = aggregate_kpi(
