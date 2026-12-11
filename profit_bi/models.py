@@ -27,7 +27,7 @@ class User(Base):
     __tablename__ = "users"
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
-    email: Mapped[str] = mapped_column(String(255), unique=True, index=True, nullable=False)
+    email: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     phone: Mapped[str | None] = mapped_column(String(40))
@@ -58,7 +58,7 @@ class UserSession(Base):
     user_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
     )
-    token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True, nullable=False)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
     csrf_token: Mapped[str] = mapped_column(String(64), nullable=False)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     ip_address: Mapped[str | None] = mapped_column(String(64))
@@ -147,14 +147,14 @@ class Dashboard(Base):
         ForeignKey("workspaces.id", ondelete="CASCADE"), index=True, nullable=False
     )
     dataset_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("datasets.id", ondelete="CASCADE"), unique=True, index=True, nullable=False
+        ForeignKey("datasets.id", ondelete="CASCADE"), unique=True, nullable=False
     )
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     layout_config: Mapped[dict] = mapped_column(JsonType, default=dict, nullable=False)
     status: Mapped[str] = mapped_column(String(20), default="pending", nullable=False)
     error_log: Mapped[str | None] = mapped_column(Text)
 
-    public_share_token: Mapped[uuid.UUID | None] = mapped_column(Uuid, unique=True, index=True)
+    public_share_token: Mapped[uuid.UUID | None] = mapped_column(Uuid, unique=True)
     share_password_hash: Mapped[str | None] = mapped_column(String(255))
     share_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     share_view_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)

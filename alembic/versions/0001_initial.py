@@ -36,8 +36,6 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint("id"),
         sa.UniqueConstraint("email"),
     )
-    op.create_index("ix_users_email", "users", ["email"], unique=True)
-
     op.create_table(
         "sessions",
         sa.Column("id", sa.Uuid(), nullable=False),
@@ -53,7 +51,6 @@ def upgrade() -> None:
         sa.UniqueConstraint("token_hash"),
     )
     op.create_index("ix_sessions_user_id", "sessions", ["user_id"], unique=False)
-    op.create_index("ix_sessions_token_hash", "sessions", ["token_hash"], unique=True)
 
     op.create_table(
         "workspaces",
@@ -125,8 +122,6 @@ def upgrade() -> None:
         sa.UniqueConstraint("public_share_token"),
     )
     op.create_index("ix_dashboards_workspace_id", "dashboards", ["workspace_id"], unique=False)
-    op.create_index("ix_dashboards_dataset_id", "dashboards", ["dataset_id"], unique=True)
-    op.create_index("ix_dashboards_public_share_token", "dashboards", ["public_share_token"], unique=True)
 
     op.create_table(
         "dashboard_versions",
@@ -144,8 +139,6 @@ def upgrade() -> None:
 def downgrade() -> None:
     op.drop_index("ix_dashboard_versions_dashboard_id", table_name="dashboard_versions")
     op.drop_table("dashboard_versions")
-    op.drop_index("ix_dashboards_public_share_token", table_name="dashboards")
-    op.drop_index("ix_dashboards_dataset_id", table_name="dashboards")
     op.drop_index("ix_dashboards_workspace_id", table_name="dashboards")
     op.drop_table("dashboards")
     op.drop_index("ix_dataset_rows_row_data_gin", table_name="dataset_rows")
@@ -155,8 +148,6 @@ def downgrade() -> None:
     op.drop_table("datasets")
     op.drop_index("ix_workspaces_owner_id", table_name="workspaces")
     op.drop_table("workspaces")
-    op.drop_index("ix_sessions_token_hash", table_name="sessions")
     op.drop_index("ix_sessions_user_id", table_name="sessions")
     op.drop_table("sessions")
-    op.drop_index("ix_users_email", table_name="users")
     op.drop_table("users")
