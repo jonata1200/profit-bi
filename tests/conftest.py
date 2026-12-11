@@ -2,10 +2,10 @@ import os
 import re
 from pathlib import Path
 
-os.environ["SECRET_KEY"] = "test-secret-key-with-at-least-32-characters"
-os.environ["DATABASE_URL"] = "sqlite:///./test_profitbi.db"
-os.environ["AUTO_CREATE_TABLES"] = "false"
-os.environ["ENVIRONMENT"] = "test"
+os.environ.setdefault("SECRET_KEY", "test-secret-key-with-at-least-32-characters")
+os.environ.setdefault("DATABASE_URL", "sqlite:///./test_profitbi.db")
+os.environ.setdefault("AUTO_CREATE_TABLES", "false")
+os.environ.setdefault("ENVIRONMENT", "test")
 os.environ.pop("OLLAMA_API_KEY", None)
 
 import pytest
@@ -21,7 +21,8 @@ from profit_bi.services.view_cache import clear_view_cache
 def cleanup_database_file():
     yield
     engine.dispose()
-    Path("test_profitbi.db").unlink(missing_ok=True)
+    if engine.url.drivername.startswith("sqlite"):
+        Path("test_profitbi.db").unlink(missing_ok=True)
 
 
 @pytest.fixture(autouse=True)
