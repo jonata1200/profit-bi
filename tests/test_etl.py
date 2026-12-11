@@ -2,6 +2,7 @@ import os
 import time
 
 from profit_bi.services import etl
+from profit_bi.services.etl import parse_number
 
 
 def test_cleanup_expired_uploads_removes_only_old_files(tmp_path, monkeypatch):
@@ -19,3 +20,10 @@ def test_cleanup_expired_uploads_removes_only_old_files(tmp_path, monkeypatch):
     assert removed == 1
     assert not old_file.exists()
     assert new_file.exists()
+
+
+def test_parse_number_respects_locale():
+    assert parse_number("1.234,56", locale="pt-BR") == 1234.56
+    assert parse_number("1,234.56", locale="en-US") == 1234.56
+    assert parse_number("12.345", locale="pt-BR") == 12345.0
+    assert parse_number("12.345", locale="en-US") == 12.345

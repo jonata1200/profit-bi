@@ -109,7 +109,7 @@ def suggest_mapping(columns: list[str], sample: list[dict]) -> dict[str, str]:
     return {column: detect_column_type(column, sample) for column in columns}
 
 
-def parse_number(value) -> float:
+def parse_number(value, locale: str | None = None) -> float:
     if value is None:
         return 0.0
     if isinstance(value, bool):
@@ -125,7 +125,19 @@ def parse_number(value) -> float:
     if not text or text in {"-", ".", ","}:
         return 0.0
 
-    if "," in text and "." in text:
+    active_locale = locale or settings.number_locale
+    if active_locale == "en-US":
+        if "," in text and "." in text:
+            if text.rfind(".") > text.rfind(","):
+                text = text.replace(",", "")
+            else:
+                text = text.replace(".", "").replace(",", ".")
+        elif "," in text:
+            text = text.replace(",", "")
+        if text.count(".") > 1:
+            parts = text.split(".")
+            text = ".".join(parts[:-1]).replace(".", "") + "." + parts[-1]
+    elif "," in text and "." in text:
         if text.rfind(",") > text.rfind("."):
             text = text.replace(".", "").replace(",", ".")
         else:

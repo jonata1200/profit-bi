@@ -1,4 +1,5 @@
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import AliasChoices, AnyHttpUrl, Field, TypeAdapter, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -47,6 +48,7 @@ class Settings(BaseSettings):
     max_rows: int = 50_000
     max_dashboard_rows: int = 20_000
     upload_temp_ttl_hours: int = 24
+    number_locale: Literal["pt-BR", "en-US"] = "pt-BR"
     dashboard_page_size: int = 12
     view_cache_ttl_seconds: int = 60
     auto_create_tables: bool = False
