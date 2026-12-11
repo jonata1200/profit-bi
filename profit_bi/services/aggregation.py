@@ -112,8 +112,9 @@ def aggregate_chart_data(rows: list[dict], config: Mapping[str, Any]) -> dict:
             continue
 
         valid_count += 1
-        clean_x = x_value[:5] if len(x_value) >= 5 and "/" in x_value else x_value[:20]
-        aggregated[clean_x] = aggregated.get(clean_x, 0.0) + parse_number(raw_y)
+        # Agrupa pelo valor completo para não misturar, por exemplo,
+        # 01/01/2025 com 01/01/2026.
+        aggregated[x_value] = aggregated.get(x_value, 0.0) + parse_number(raw_y)
 
     items = [{"x_value": key, "y_value": value} for key, value in aggregated.items()]
     if chart_type in {"line", "area"}:
@@ -253,6 +254,8 @@ def build_plotly_figure(
         xaxis_config["tickformat"] = "%d/%m"
         xaxis_config["dtick"] = "D1"
         xaxis_config["nticks"] = 8
+    elif chart_type == "bar" and any(len(str(value)) > 12 for value in x_values):
+        xaxis_config["tickangle"] = -30
 
     layout = go.Layout(
         margin=dict(l=45, r=15, t=10, b=40),

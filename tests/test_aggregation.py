@@ -1,4 +1,4 @@
-from profit_bi.services.aggregation import build_dashboard_view
+from profit_bi.services.aggregation import aggregate_chart_data, build_dashboard_view
 
 ROWS = [
     {"data": "01/01/2026", "produto": "Camiseta", "valor": 100},
@@ -58,6 +58,20 @@ def test_filters_apply():
     assert view["kpis"][0]["numeric_value"] == 250
     assert view["active_filters"] == {"produto": "Camiseta"}
     assert {item["label"] for item in view["available_filters"]} == {"Produto"}
+
+
+def test_dates_with_years_are_not_merged():
+    rows = [
+        {"data": "01/01/2025", "valor": 100},
+        {"data": "01/01/2026", "valor": 200},
+    ]
+    result = aggregate_chart_data(
+        rows,
+        {"type": "bar", "xAxisColumn": "data", "yAxisColumn": "valor"},
+    )
+    assert len(result["data"]) == 2
+    assert {item["x_value"] for item in result["data"]} == {"01/01/2025", "01/01/2026"}
+    assert {item["y_value"] for item in result["data"]} == {100.0, 200.0}
 
 
 def test_snake_case_layout_is_accepted():
