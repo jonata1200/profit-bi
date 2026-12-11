@@ -183,7 +183,7 @@ O app fica em [http://localhost:8000](http://localhost:8000). O Compose sobe Pos
 ## 🧪 Testes e qualidade
 
 ```bash
-uv run pytest              # 14 testes de auth, upload, agregação, share e páginas
+uv run pytest              # suíte de auth, upload, agregação, share, páginas e regressões
 uv run pytest --cov=profit_bi
 uv run ruff check .        # lint
 ```
