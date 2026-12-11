@@ -5,6 +5,10 @@ from ..models import User, Workspace
 
 
 def get_or_create_workspace(db: Session, user: User) -> Workspace:
+    # Serializa a criação para o mesmo usuário em requisições concorrentes.
+    # (No PostgreSQL o SELECT ... FOR UPDATE bloqueia a linha do usuário.)
+    db.execute(select(User.id).where(User.id == user.id).with_for_update())
+
     workspace = db.scalar(
         select(Workspace)
         .where(Workspace.owner_id == user.id, Workspace.deleted_at.is_(None))
