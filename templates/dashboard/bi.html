@@ -5,6 +5,12 @@
 {% block page_title %}{{ dataset.name }}{% endblock %}
 {% block page_subtitle %}Dashboard gerado automaticamente por IA{% endblock %}
 
+{% block head %}
+  {% if view %}
+    {% include "partials/charts_head.html" %}
+  {% endif %}
+{% endblock %}
+
 {% block dashboard_content %}
 <div class="space-y-5" x-data="{ shareOpen: false }">
   <div class="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:flex-row lg:items-center lg:justify-between">

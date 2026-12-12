@@ -4,6 +4,12 @@
 {% block title %}{{ dataset.name if dataset else 'Dashboard' }} — {{ app_name }}{% endblock %}
 {% block robots %}<meta name="robots" content="noindex,nofollow" />{% endblock %}
 
+{% block head %}
+  {% if view %}
+    {% include "partials/charts_head.html" %}
+  {% endif %}
+{% endblock %}
+
 {% block body %}
 <div class="min-h-screen bg-slate-50">
   <header class="border-b border-slate-200 bg-white">

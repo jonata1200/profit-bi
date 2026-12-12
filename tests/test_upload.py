@@ -55,6 +55,8 @@ def test_upload_preview_and_process(client):
     assert bi_page.status_code == 200
     assert "Total valor" in bi_page.text or "Total de Registros" in bi_page.text
     assert "chart-0" in bi_page.text
+    assert "plotly-basic-2.35.2.min.js" in bi_page.text
+    assert "IntersectionObserver" in bi_page.text
 
 
 def test_process_rejects_all_columns_ignored(client):

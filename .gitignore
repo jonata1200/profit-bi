@@ -41,5 +41,8 @@ Thumbs.db
 .vscode/
 .idea/
 
+# Node (apenas ferramentas de build do CSS)
+node_modules/
+
 # Docker
 .vercel

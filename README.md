@@ -99,6 +99,13 @@ uv run uvicorn profit_bi.main:app --reload
 
 Acesse **http://localhost:8000**.
 
+O CSS do Tailwind é compilado em build-time e versionado em `static/css/tailwind.css`. Ao alterar classes nos templates, regenere-o:
+
+```powershell
+npm install
+npm run build:css
+```
+
 <details>
 <summary>Modo demonstração com SQLite (sem PostgreSQL)</summary>
 

@@ -1,8 +1,3 @@
-<script
-  src="https://cdn.plot.ly/plotly-2.35.2.min.js"
-  integrity="sha384-cCVCZkAjYNxaYKbM8lsArLznDF/SvMFr1jcZrvOpSTCa0W40ZAdLzHCEulnUa5i7"
-  crossorigin="anonymous"
-></script>
 <script>
   (function () {
     const figures = [
@@ -10,21 +5,92 @@
         { id: {{ chart.id|tojson }}, figure: {{ chart.figure|tojson }} }{{ "," if not loop.last else "" }}
       {% endfor %}
     ];
-    function renderAll() {
-      figures.forEach(function (item) {
+
+    function initCharts() {
+      if (!window.Plotly) return;
+
+      const byId = new Map(
+        figures.map(function (item) {
+          return [item.id, item];
+        })
+      );
+      const queued = new Set();
+      const rendered = new Set();
+      const queue = [];
+      let scheduled = false;
+
+      function renderItem(item) {
+        if (!item || rendered.has(item.id)) return;
         const el = document.getElementById(item.id);
-        if (!el || !window.Plotly) return;
+        if (!el) return;
+        rendered.add(item.id);
         Plotly.newPlot(el, item.figure.data, item.figure.layout, {
           responsive: true,
           displayModeBar: false,
           displaylogo: false,
         });
+      }
+
+      function processQueue() {
+        scheduled = false;
+        renderItem(queue.shift());
+        if (queue.length) {
+          scheduled = true;
+          window.requestAnimationFrame(processQueue);
+        }
+      }
+
+      function enqueue(item) {
+        if (!item || queued.has(item.id)) return;
+        queued.add(item.id);
+        queue.push(item);
+        if (!scheduled) {
+          scheduled = true;
+          window.requestAnimationFrame(processQueue);
+        }
+      }
+
+      function renderAll() {
+        figures.forEach(enqueue);
+      }
+
+      function renderAllNow() {
+        figures.forEach(renderItem);
+      }
+
+      if (!("IntersectionObserver" in window)) {
+        renderAll();
+        return;
+      }
+
+      const observer = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            enqueue(byId.get(entry.target.id));
+            observer.unobserve(entry.target);
+          });
+        },
+        { rootMargin: "200px 0px" }
+      );
+
+      figures.forEach(function (item) {
+        const el = document.getElementById(item.id);
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight && rect.bottom > 0) {
+          enqueue(item);
+        }
+        observer.observe(el);
       });
+
+      window.addEventListener("beforeprint", renderAllNow);
     }
+
     if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", renderAll);
+      document.addEventListener("DOMContentLoaded", initCharts);
     } else {
-      renderAll();
+      initCharts();
     }
   })();
 </script>

@@ -27,6 +27,7 @@ def test_pending_and_error_states_render(client):
     pending = client.get(location)
     assert pending.status_code == 200
     assert "A IA está analisando seus dados" in pending.text
+    assert "htmx.org@2.0.4" in pending.text
 
     status = client.get(f"/dashboard/bi/{dataset_id}/status")
     assert status.status_code == 200

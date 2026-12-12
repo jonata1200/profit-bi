@@ -17,6 +17,10 @@ def test_public_pages_render(client):
     assert "alpinejs@3.14.1" in landing.text
     assert 'aria-label="Abrir menu"' in landing.text
     assert "mobileOpen" in landing.text
+    assert "/static/css/tailwind.css" in landing.text
+    assert "@tailwindcss/browser" not in landing.text
+    assert "htmx.org@2.0.4" not in landing.text
+    assert client.get("/static/css/tailwind.css").status_code == 200
     assert client.get("/login").status_code == 200
     assert client.get("/register").status_code == 200
     assert client.get("/terms").status_code == 200
@@ -43,6 +47,7 @@ def test_dashboard_has_collapsible_sidebar(client):
     assert "getSidebarCollapsed()" in page.text
     assert "sidebar-toggle" in page.text
     assert "sidebar-label" in page.text
+    assert "htmx.org@2.0.4" in page.text
 
 
 def test_dashboard_pagination(client, monkeypatch):
