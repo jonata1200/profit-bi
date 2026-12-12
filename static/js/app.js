@@ -34,6 +34,8 @@
     window.setTheme(currentTheme() === "dark" ? "light" : "dark");
   };
 
+  window.syncThemeButtons = syncThemeButtons;
+  syncThemeButtons();
   document.addEventListener("profitbi:themechange", syncThemeButtons);
   document.addEventListener("DOMContentLoaded", syncThemeButtons);
 

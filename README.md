@@ -99,6 +99,8 @@ uv run uvicorn profit_bi.main:app --reload
 
 Acesse **http://localhost:8000**.
 
+A interface possui **tema claro e tema escuro**. A preferência fica salva no `localStorage` (`profitbi-theme`) e é aplicada antes da primeira pintura para evitar flash de tema. Sem preferência salva, o sistema operacional define o tema inicial.
+
 O CSS do Tailwind é compilado em build-time e versionado em `static/css/tailwind.css`. Ao alterar classes nos templates, regenere-o:
 
 ```powershell

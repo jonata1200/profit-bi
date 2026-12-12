@@ -171,16 +171,20 @@ html.dark body {
 }
 
 /* Ícones do alternador de tema */
-.theme-icon-moon {
+.theme-icon-sun {
   display: none;
+}
+
+.theme-icon-moon {
+  display: block;
 }
 
 .dark .theme-icon-sun {
-  display: none;
+  display: block;
 }
 
 .dark .theme-icon-moon {
-  display: block;
+  display: none;
 }
 
 /* Superfícies */

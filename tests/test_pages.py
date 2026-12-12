@@ -41,6 +41,13 @@ def test_public_pages_render(client):
     assert "Página não encontrada" in missing.text
 
 
+def test_theme_toggle_on_public_pages(client):
+    for path in ["/", "/login", "/register", "/terms", "/privacy", "/pagina-inexistente"]:
+        response = client.get(path)
+        assert response.status_code in {200, 404}
+        assert "data-theme-toggle" in response.text
+
+
 def test_hsts_only_in_production(client, monkeypatch):
     assert "Strict-Transport-Security" not in client.get("/").headers
     monkeypatch.setattr(settings, "environment", "production")
