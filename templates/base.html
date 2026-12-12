@@ -6,6 +6,19 @@
     <meta name="csrf-token" content="{{ csrf_token }}" />
     <title>{% block title %}{{ app_name }}{% endblock %}</title>
     {% block robots %}{% endblock %}
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem("profitbi-theme");
+          var dark = stored
+            ? stored === "dark"
+            : window.matchMedia("(prefers-color-scheme: dark)").matches;
+          document.documentElement.classList.toggle("dark", dark);
+          document.documentElement.dataset.theme = dark ? "dark" : "light";
+          document.documentElement.style.colorScheme = dark ? "dark" : "light";
+        } catch (error) {}
+      })();
+    </script>
     <link rel="icon" href="/static/favicon.ico" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

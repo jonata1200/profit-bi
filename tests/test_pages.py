@@ -20,7 +20,17 @@ def test_public_pages_render(client):
     assert "/static/css/tailwind.css" in landing.text
     assert "@tailwindcss/browser" not in landing.text
     assert "htmx.org@2.0.4" not in landing.text
+    assert "profitbi-theme" in landing.text
+    assert "data-theme-toggle" in landing.text
+    assert "theme-icon-sun" in landing.text
+    assert "theme-icon-moon" in landing.text
     assert client.get("/static/css/tailwind.css").status_code == 200
+    app_js = client.get("/static/js/app.js")
+    assert app_js.status_code == 200
+    assert "window.toggleTheme" in app_js.text
+    app_css = client.get("/static/css/app.css")
+    assert app_css.status_code == 200
+    assert "html.dark body" in app_css.text
     assert client.get("/login").status_code == 200
     assert client.get("/register").status_code == 200
     assert client.get("/terms").status_code == 200
@@ -48,6 +58,7 @@ def test_dashboard_has_collapsible_sidebar(client):
     assert "sidebar-toggle" in page.text
     assert "sidebar-label" in page.text
     assert "htmx.org@2.0.4" in page.text
+    assert "data-theme-toggle" in page.text
 
 
 def test_dashboard_pagination(client, monkeypatch):

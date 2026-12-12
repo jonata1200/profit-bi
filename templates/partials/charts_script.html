@@ -6,6 +6,34 @@
       {% endfor %}
     ];
 
+    function chartTheme() {
+      const dark = document.documentElement.classList.contains("dark");
+      return {
+        text: dark ? "#cbd5e1" : "#475569",
+        grid: dark ? "#334155" : "#e2e8f0",
+      };
+    }
+
+    function themedLayout(figure, theme) {
+      const layout = figure.layout || {};
+      const xaxis = layout.xaxis || {};
+      const yaxis = layout.yaxis || {};
+      const legend = layout.legend || {};
+      return Object.assign({}, layout, {
+        font: Object.assign({}, layout.font, { color: theme.text }),
+        xaxis: Object.assign({}, xaxis, {
+          tickfont: Object.assign({}, xaxis.tickfont, { color: theme.text }),
+        }),
+        yaxis: Object.assign({}, yaxis, {
+          gridcolor: theme.grid,
+          tickfont: Object.assign({}, yaxis.tickfont, { color: theme.text }),
+        }),
+        legend: Object.assign({}, legend, {
+          font: Object.assign({}, legend.font, { color: theme.text }),
+        }),
+      });
+    }
+
     function initCharts() {
       if (!window.Plotly) return;
 
@@ -24,7 +52,7 @@
         const el = document.getElementById(item.id);
         if (!el) return;
         rendered.add(item.id);
-        Plotly.newPlot(el, item.figure.data, item.figure.layout, {
+        Plotly.newPlot(el, item.figure.data, themedLayout(item.figure, chartTheme()), {
           responsive: true,
           displayModeBar: false,
           displaylogo: false,
@@ -57,6 +85,23 @@
       function renderAllNow() {
         figures.forEach(renderItem);
       }
+
+      function applyThemeToRenderedCharts() {
+        const theme = chartTheme();
+        rendered.forEach(function (id) {
+          const el = document.getElementById(id);
+          if (!el || !el.data) return;
+          Plotly.relayout(el, {
+            "font.color": theme.text,
+            "xaxis.tickfont.color": theme.text,
+            "yaxis.tickfont.color": theme.text,
+            "yaxis.gridcolor": theme.grid,
+            "legend.font.color": theme.text,
+          });
+        });
+      }
+
+      document.addEventListener("profitbi:themechange", applyThemeToRenderedCharts);
 
       if (!("IntersectionObserver" in window)) {
         renderAll();

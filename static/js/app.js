@@ -1,6 +1,42 @@
 (function () {
   "use strict";
 
+  function currentTheme() {
+    return document.documentElement.classList.contains("dark") ? "dark" : "light";
+  }
+
+  function syncThemeButtons() {
+    var dark = currentTheme() === "dark";
+    var label = dark ? "Ativar tema claro" : "Ativar tema escuro";
+    document.querySelectorAll("[data-theme-toggle]").forEach(function (button) {
+      button.setAttribute("aria-label", label);
+      button.setAttribute("title", label);
+    });
+  }
+
+  window.getTheme = currentTheme;
+
+  window.setTheme = function (theme) {
+    var next = theme === "dark" ? "dark" : "light";
+    var dark = next === "dark";
+    document.documentElement.classList.toggle("dark", dark);
+    document.documentElement.dataset.theme = next;
+    document.documentElement.style.colorScheme = next;
+    try {
+      localStorage.setItem("profitbi-theme", next);
+    } catch (error) {
+      // localStorage indisponível: mantém o tema apenas nesta sessão.
+    }
+    document.dispatchEvent(new CustomEvent("profitbi:themechange", { detail: { theme: next } }));
+  };
+
+  window.toggleTheme = function () {
+    window.setTheme(currentTheme() === "dark" ? "light" : "dark");
+  };
+
+  document.addEventListener("profitbi:themechange", syncThemeButtons);
+  document.addEventListener("DOMContentLoaded", syncThemeButtons);
+
   window.getSidebarCollapsed = function () {
     try {
       return window.localStorage.getItem("profitbi-sidebar-collapsed") === "true";
