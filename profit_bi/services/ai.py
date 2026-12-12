@@ -288,19 +288,19 @@ Formato JSON:
 }}"""
 
     try:
-        extra_headers: dict[str, str] = {}
-        if settings.ai_provider == "opencode":
-            extra_headers["x-opencode-session"] = session_id or f"profit-bi-{uuid.uuid4()}"
+        extra_headers = {
+            "x-opencode-session": session_id or f"profit-bi-{uuid.uuid4()}"
+        }
 
         client = OpenAI(
-            api_key=settings.ai_api_key,
-            base_url=settings.ai_base_url,
+            api_key=settings.opencode_api_key,
+            base_url=settings.opencode_base_url,
             timeout=settings.ai_request_timeout_seconds,
             max_retries=settings.ai_max_retries,
             default_headers={"User-Agent": "profit-bi/0.2.0"},
         )
         response = client.chat.completions.create(
-            model=settings.ai_model,
+            model=settings.opencode_model,
             messages=[
                 {
                     "role": "system",
@@ -313,7 +313,7 @@ Formato JSON:
                 {"role": "user", "content": prompt},
             ],
             temperature=0.15,
-            extra_headers=extra_headers or None,
+            extra_headers=extra_headers,
         )
         content = response.choices[0].message.content or ""
         layout = DashboardLayout.model_validate(_extract_json(content))

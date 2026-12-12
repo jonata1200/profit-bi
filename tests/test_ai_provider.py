@@ -47,7 +47,6 @@ def test_generate_ai_layout_uses_opencode_go(monkeypatch):
             self.chat = SimpleNamespace(completions=FakeCompletions())
 
     monkeypatch.setattr(ai, "OpenAI", FakeOpenAI)
-    monkeypatch.setattr(settings, "ai_provider", "opencode")
     monkeypatch.setattr(settings, "opencode_api_key", "oc_sk_test")
     monkeypatch.setattr(
         settings,

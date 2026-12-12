@@ -69,7 +69,6 @@ O provider padrão é o **OpenCode Go** (`deepseek-v4.1-flash`), via API compat�
 4. No `.env`:
 
 ```env
-AI_PROVIDER="opencode"
 OPENCODE_API_KEY="oc_sk_..."
 OPENCODE_MODEL="deepseek-v4.1-flash"
 ```
@@ -83,7 +82,6 @@ docker compose up -d
 - Endpoint: `https://opencode.ai/inference/go/openai/v1`
 - Modelos disponíveis: `https://opencode.ai/inference/go/v1/models`
 - Sem chave, o app usa o fallback determinístico.
-- Para Ollama, use `AI_PROVIDER="ollama"` e configure `OLLAMA_*`.
 
 ---
 
@@ -137,10 +135,8 @@ O CI do GitHub roda Ruff, migrations e a suíte completa contra **PostgreSQL 16*
 | `SECRET_KEY` | Obrigatória; mínimo 32 caracteres |
 | `DATABASE_URL` | PostgreSQL (`postgresql+psycopg://...`) |
 | `BASE_URL` | URL pública, ex.: `http://localhost:8000` |
-| `AI_PROVIDER` | `opencode` (padrão) ou `ollama` |
 | `OPENCODE_API_KEY` | Chave do OpenCode Go |
 | `OPENCODE_MODEL` | Padrão: `deepseek-v4.1-flash` |
-| `OLLAMA_API_KEY` | Alternativa opcional ao OpenCode Go |
 | `REDIS_URL` | Rate limit distribuído; vazio usa memória local |
 | `AUTO_CREATE_TABLES` | Padrão `false`; use Alembic em produção |
 
@@ -184,8 +180,8 @@ Dockerfile / docker-compose.yml
 
 ## Roadmap
 
-- [ ] Login com Google e troca de senha
-- [ ] Chat/insights e integrações Google Sheets, GA e Meta Ads
+- [ ] Troca de senha e avatar
+- [ ] Chat e insights com IA
 - [ ] Worker assíncrono para gerações longas e deploy automatizado
 
 ---

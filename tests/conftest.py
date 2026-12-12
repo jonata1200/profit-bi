@@ -6,7 +6,6 @@ os.environ.setdefault("SECRET_KEY", "test-secret-key-with-at-least-32-characters
 os.environ.setdefault("DATABASE_URL", "sqlite:///./test_profitbi.db")
 os.environ.setdefault("AUTO_CREATE_TABLES", "false")
 os.environ.setdefault("ENVIRONMENT", "test")
-os.environ.pop("OLLAMA_API_KEY", None)
 
 import pytest
 from fastapi.testclient import TestClient
