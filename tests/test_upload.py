@@ -57,6 +57,8 @@ def test_upload_preview_and_process(client):
     assert "chart-0" in bi_page.text
     assert "plotly-basic-2.35.2.min.js" in bi_page.text
     assert "IntersectionObserver" in bi_page.text
+    assert "ResizeObserver" in bi_page.text
+    assert "resizeProfitBICharts" in bi_page.text
 
 
 def test_process_rejects_all_columns_ignored(client):

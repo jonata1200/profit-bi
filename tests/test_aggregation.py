@@ -2,6 +2,7 @@ from profit_bi.services.aggregation import (
     aggregate_chart_data,
     aggregate_kpi,
     build_dashboard_view,
+    build_plotly_figure,
 )
 
 ROWS = [
@@ -153,3 +154,24 @@ def test_snake_case_layout_is_accepted():
     view = build_dashboard_view(ROWS, layout, {})
     assert view["kpis"][0]["numeric_value"] == 500
     assert view["charts"][0]["data"]
+
+
+def test_date_axis_limits_tick_count():
+    data = [
+        {"x_value": f"2026-01-{day:02d}", "y_value": day * 10}
+        for day in range(1, 31)
+    ]
+    figure = build_plotly_figure("line", data, "#4F46E5", "#06B6D4")
+    xaxis = figure["layout"]["xaxis"]
+    assert xaxis["nticks"] == 6
+    assert "dtick" not in xaxis
+    assert xaxis["tickformat"] == "%d/%m"
+
+
+def test_bar_axis_limits_tick_count_for_many_categories():
+    data = [
+        {"x_value": f"Produto {index}", "y_value": index * 10}
+        for index in range(1, 16)
+    ]
+    figure = build_plotly_figure("bar", data, "#4F46E5", "#06B6D4")
+    assert figure["layout"]["xaxis"]["nticks"] == 8

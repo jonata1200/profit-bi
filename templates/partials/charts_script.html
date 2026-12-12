@@ -46,6 +46,32 @@
       const rendered = new Set();
       const queue = [];
       let scheduled = false;
+      let resizeTimer = null;
+
+      function resizeRenderedCharts() {
+        if (!window.Plotly) return;
+        rendered.forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el && el.data) {
+            Plotly.Plots.resize(el);
+          }
+        });
+      }
+
+      window.resizeProfitBICharts = resizeRenderedCharts;
+
+      function scheduleChartResizes() {
+        if (resizeTimer) {
+          window.clearTimeout(resizeTimer);
+        }
+        resizeTimer = window.setTimeout(function () {
+          resizeTimer = null;
+          resizeRenderedCharts();
+        }, 80);
+      }
+
+      const resizeObserver =
+        "ResizeObserver" in window ? new ResizeObserver(scheduleChartResizes) : null;
 
       function renderItem(item) {
         if (!item || rendered.has(item.id)) return;
@@ -57,6 +83,9 @@
           displayModeBar: false,
           displaylogo: false,
         });
+        if (resizeObserver) {
+          resizeObserver.observe(el);
+        }
       }
 
       function processQueue() {

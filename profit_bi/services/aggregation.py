@@ -258,10 +258,13 @@ def build_plotly_figure(
         re.match(r"^\d{4}-\d{2}-\d{2}", str(value)) for value in x_values
     ):
         xaxis_config["tickformat"] = "%d/%m"
-        xaxis_config["dtick"] = "D1"
-        xaxis_config["nticks"] = 8
-    elif chart_type == "bar" and any(len(str(value)) > 12 for value in x_values):
-        xaxis_config["tickangle"] = -30
+        xaxis_config["nticks"] = 6
+        xaxis_config["tickangle"] = 0
+    elif chart_type == "bar":
+        if len(x_values) > 8:
+            xaxis_config["nticks"] = 8
+        if any(len(str(value)) > 12 for value in x_values):
+            xaxis_config["tickangle"] = -30
 
     layout = go.Layout(
         margin=dict(l=45, r=15, t=10, b=40),

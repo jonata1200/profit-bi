@@ -4,7 +4,7 @@
 {% block body %}
 <div
   x-data="{ sidebarOpen: false, collapsed: getSidebarCollapsed() }"
-  x-init="$watch('collapsed', value => setSidebarCollapsed(value))"
+  x-init="$watch('collapsed', value => { setSidebarCollapsed(value); setTimeout(() => { if (window.resizeProfitBICharts) window.resizeProfitBICharts(); }, 250); })"
   class="min-h-screen bg-slate-50"
 >
   <div
