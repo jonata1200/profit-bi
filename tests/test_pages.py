@@ -11,6 +11,7 @@ def test_public_pages_render(client):
     assert landing.status_code == 200
     assert "Content-Security-Policy" in landing.headers
     assert "frame-ancestors 'none'" in landing.headers["Content-Security-Policy"]
+    assert "connect-src 'self' https://cdn.jsdelivr.net https://unpkg.com https://cdn.plot.ly" in landing.headers["Content-Security-Policy"]
     assert landing.headers["X-Content-Type-Options"] == "nosniff"
     assert 'integrity="sha384-' in landing.text
     assert "alpinejs@3.14.1" in landing.text

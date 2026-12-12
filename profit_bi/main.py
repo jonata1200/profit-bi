@@ -78,7 +78,7 @@ CSP = (
     "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; "
     "script-src 'self' 'unsafe-inline' 'unsafe-eval' "
     "https://cdn.jsdelivr.net https://unpkg.com https://cdn.plot.ly; "
-    "connect-src 'self';"
+    "connect-src 'self' https://cdn.jsdelivr.net https://unpkg.com https://cdn.plot.ly;"
 )
 
 
