@@ -1,6 +1,25 @@
 (function () {
   "use strict";
 
+  window.getSidebarCollapsed = function () {
+    try {
+      return window.localStorage.getItem("profitbi-sidebar-collapsed") === "true";
+    } catch {
+      return false;
+    }
+  };
+
+  window.setSidebarCollapsed = function (value) {
+    try {
+      window.localStorage.setItem(
+        "profitbi-sidebar-collapsed",
+        value ? "true" : "false"
+      );
+    } catch {
+      // localStorage indisponível: mantém o estado apenas na sessão.
+    }
+  };
+
   function initIcons() {
     if (window.lucide && typeof window.lucide.createIcons === "function") {
       window.lucide.createIcons();

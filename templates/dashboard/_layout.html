@@ -1,8 +1,12 @@
 {% extends "base.html" %}
-{% from "partials/logo.html" import logo, icon %}
+{% from "partials/logo.html" import icon %}
 
 {% block body %}
-<div x-data="{ sidebarOpen: false }" class="min-h-screen bg-slate-50">
+<div
+  x-data="{ sidebarOpen: false, collapsed: getSidebarCollapsed() }"
+  x-init="$watch('collapsed', value => setSidebarCollapsed(value))"
+  class="min-h-screen bg-slate-50"
+>
   <div
     x-show="sidebarOpen"
     x-cloak
@@ -11,34 +15,53 @@
   ></div>
 
   <aside
-    class="fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col bg-slate-950 text-white transition-transform duration-200 lg:translate-x-0"
-    :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
+    class="dashboard-sidebar fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col bg-slate-950 text-white transition-[width,transform] duration-200 lg:translate-x-0"
+    :class="[
+      collapsed ? 'is-collapsed' : '',
+      sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+    ]"
   >
-    <div class="flex h-16 items-center justify-between border-b border-white/10 px-5">
-      {{ logo(true) }}
+    <div class="sidebar-header flex h-16 items-center justify-between border-b border-white/10 px-5">
+      <a href="/dashboard" class="sidebar-brand group flex items-center gap-2.5">
+        <span class="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-500/25">
+          {{ icon('hexagon', 'h-5 w-5') }}
+        </span>
+        <span class="text-lg font-extrabold tracking-tight text-white">
+          Profit<span class="text-indigo-300"> BI</span>
+        </span>
+      </a>
       <button @click="sidebarOpen = false" class="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white lg:hidden" aria-label="Fechar menu">
         {{ icon('x', 'h-5 w-5') }}
+      </button>
+      <button
+        @click="collapsed = !collapsed"
+        class="sidebar-toggle hidden rounded-lg p-2 text-slate-400 transition hover:bg-white/10 hover:text-white lg:inline-flex"
+        :title="collapsed ? 'Expandir menu' : 'Recolher menu'"
+        :aria-label="collapsed ? 'Expandir menu' : 'Recolher menu'"
+      >
+        <i data-lucide="chevron-left" x-show="!collapsed" class="h-5 w-5"></i>
+        <i data-lucide="chevron-right" x-show="collapsed" x-cloak class="h-5 w-5"></i>
       </button>
     </div>
 
     <div class="flex-1 overflow-y-auto px-3 py-5">
-      <div class="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">Workspace</div>
+      <div class="sidebar-section-label mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">Workspace</div>
       <nav class="space-y-1">
-        <a href="/dashboard" class="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition {{ 'bg-indigo-500/15 text-indigo-200' if active_page == 'dashboard' else 'text-slate-400 hover:bg-white/5 hover:text-white' }}">
-          <span class="flex h-8 w-8 items-center justify-center rounded-lg {{ 'bg-indigo-500 text-white' if active_page == 'dashboard' else 'bg-white/5 text-slate-400 group-hover:text-white' }}">{{ icon('layout-dashboard', 'h-4 w-4') }}</span>
-          Meus painéis
+        <a href="/dashboard" title="Meus painéis" class="sidebar-link group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition {{ 'bg-indigo-500/15 text-indigo-200' if active_page == 'dashboard' else 'text-slate-400 hover:bg-white/5 hover:text-white' }}">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg {{ 'bg-indigo-500 text-white' if active_page == 'dashboard' else 'bg-white/5 text-slate-400 group-hover:text-white' }}">{{ icon('layout-dashboard', 'h-4 w-4') }}</span>
+          <span class="sidebar-label">Meus painéis</span>
         </a>
-        <a href="/dashboard/upload" class="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition {{ 'bg-indigo-500/15 text-indigo-200' if active_page == 'upload' else 'text-slate-400 hover:bg-white/5 hover:text-white' }}">
-          <span class="flex h-8 w-8 items-center justify-center rounded-lg {{ 'bg-indigo-500 text-white' if active_page == 'upload' else 'bg-white/5 text-slate-400 group-hover:text-white' }}">{{ icon('plus-circle', 'h-4 w-4') }}</span>
-          Novo painel
+        <a href="/dashboard/upload" title="Novo painel" class="sidebar-link group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition {{ 'bg-indigo-500/15 text-indigo-200' if active_page == 'upload' else 'text-slate-400 hover:bg-white/5 hover:text-white' }}">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg {{ 'bg-indigo-500 text-white' if active_page == 'upload' else 'bg-white/5 text-slate-400 group-hover:text-white' }}">{{ icon('plus-circle', 'h-4 w-4') }}</span>
+          <span class="sidebar-label">Novo painel</span>
         </a>
-        <a href="/dashboard/settings" class="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition {{ 'bg-indigo-500/15 text-indigo-200' if active_page == 'settings' else 'text-slate-400 hover:bg-white/5 hover:text-white' }}">
-          <span class="flex h-8 w-8 items-center justify-center rounded-lg {{ 'bg-indigo-500 text-white' if active_page == 'settings' else 'bg-white/5 text-slate-400 group-hover:text-white' }}">{{ icon('settings', 'h-4 w-4') }}</span>
-          Configurações
+        <a href="/dashboard/settings" title="Configurações" class="sidebar-link group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition {{ 'bg-indigo-500/15 text-indigo-200' if active_page == 'settings' else 'text-slate-400 hover:bg-white/5 hover:text-white' }}">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg {{ 'bg-indigo-500 text-white' if active_page == 'settings' else 'bg-white/5 text-slate-400 group-hover:text-white' }}">{{ icon('settings', 'h-4 w-4') }}</span>
+          <span class="sidebar-label">Configurações</span>
         </a>
       </nav>
 
-      <div class="mt-8 rounded-xl border border-white/10 bg-white/[0.03] p-4">
+      <div class="sidebar-card mt-8 rounded-xl border border-white/10 bg-white/[0.03] p-4">
         <div class="flex items-center gap-2 text-xs font-bold text-indigo-300">
           {{ icon('sparkles', 'h-4 w-4') }}
           IA pronta para usar
@@ -52,15 +75,15 @@
     </div>
 
     <div class="border-t border-white/10 p-4">
-      <div class="flex items-center gap-3">
+      <div class="sidebar-user flex items-center gap-3">
         <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 text-sm font-extrabold text-white">
           {{ user.name[:1]|upper if user else '?' }}
         </span>
-        <div class="min-w-0 flex-1">
+        <div class="sidebar-user-info min-w-0 flex-1">
           <div class="truncate text-sm font-bold text-white">{{ user.name if user else 'Usuário' }}</div>
           <div class="truncate text-xs text-slate-500">{{ user.email if user else '' }}</div>
         </div>
-        <form method="post" action="/logout">
+        <form method="post" action="/logout" class="sidebar-logout">
           {% include "partials/csrf.html" %}
           <button type="submit" class="rounded-lg p-2 text-slate-500 transition hover:bg-white/10 hover:text-white" title="Sair" aria-label="Sair">
             {{ icon('log-out', 'h-4 w-4') }}
@@ -70,7 +93,7 @@
     </div>
   </aside>
 
-  <div class="lg:pl-72">
+  <div class="dashboard-main" :class="collapsed ? 'is-collapsed' : ''">
     <header class="sticky top-0 z-20 border-b border-slate-200 bg-white/80 backdrop-blur-xl">
       <div class="flex h-16 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <div class="flex min-w-0 items-center gap-3">

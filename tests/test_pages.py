@@ -31,6 +31,17 @@ def test_hsts_only_in_production(client, monkeypatch):
     assert "Strict-Transport-Security" in response.headers
 
 
+def test_dashboard_has_collapsible_sidebar(client):
+    assert register_user(client).status_code == 303
+    page = client.get("/dashboard")
+    assert page.status_code == 200
+    assert "dashboard-sidebar" in page.text
+    assert "dashboard-main" in page.text
+    assert "getSidebarCollapsed()" in page.text
+    assert "sidebar-toggle" in page.text
+    assert "sidebar-label" in page.text
+
+
 def test_dashboard_pagination(client, monkeypatch):
     assert register_user(client).status_code == 303
     db = SessionLocal()

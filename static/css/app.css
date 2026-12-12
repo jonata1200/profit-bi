@@ -99,6 +99,52 @@ input[type="color"]::-moz-color-swatch {
   display: inline-flex;
 }
 
+/* Sidebar recolhível (apenas desktop) */
+@media (min-width: 1024px) {
+  .dashboard-sidebar {
+    width: 18rem;
+    transition: width 0.2s ease;
+  }
+
+  .dashboard-sidebar.is-collapsed {
+    width: 5rem;
+  }
+
+  .dashboard-main {
+    padding-left: 18rem;
+    transition: padding-left 0.2s ease;
+  }
+
+  .dashboard-main.is-collapsed {
+    padding-left: 5rem;
+  }
+
+  .dashboard-sidebar.is-collapsed .sidebar-brand,
+  .dashboard-sidebar.is-collapsed .sidebar-label,
+  .dashboard-sidebar.is-collapsed .sidebar-section-label,
+  .dashboard-sidebar.is-collapsed .sidebar-card,
+  .dashboard-sidebar.is-collapsed .sidebar-user-info,
+  .dashboard-sidebar.is-collapsed .sidebar-logout {
+    display: none;
+  }
+
+  .dashboard-sidebar.is-collapsed .sidebar-header {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .dashboard-sidebar.is-collapsed .sidebar-link {
+    justify-content: center;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+
+  .dashboard-sidebar.is-collapsed .sidebar-user {
+    justify-content: center;
+  }
+}
+
 /* Impressão */
 @media print {
   header,

@@ -11,7 +11,7 @@ def make_settings(**overrides) -> Settings:
         "base_url": "http://localhost:8000",
     }
     values.update(overrides)
-    return Settings(**values)
+    return Settings(_env_file=None, **values)
 
 
 def test_base_url_rejects_invalid_value():
