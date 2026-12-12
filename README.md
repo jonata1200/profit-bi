@@ -27,6 +27,42 @@ Envie um CSV/XLSX e receba um dashboard executivo com KPIs, gráficos e filtros.
 
 ---
 
+## Screenshots
+
+Capturas reais da aplicação com uma base de demonstração de vendas.
+
+### Landing page
+
+<p align="center">
+  <img src="docs/screenshots/landing-light.png" alt="Landing page no tema claro" width="49%" />
+  <img src="docs/screenshots/landing-dark.png" alt="Landing page no tema escuro" width="49%" />
+</p>
+
+### Dashboard
+
+<p align="center">
+  <img src="docs/screenshots/dashboard-light.png" alt="Dashboard no tema claro" width="49%" />
+  <img src="docs/screenshots/dashboard-dark.png" alt="Dashboard no tema escuro" width="49%" />
+</p>
+
+### Dashboard BI
+
+<p align="center">
+  <img src="docs/screenshots/bi-light.png" alt="Dashboard BI no tema claro" width="49%" />
+  <img src="docs/screenshots/bi-dark.png" alt="Dashboard BI no tema escuro" width="49%" />
+</p>
+
+### Mobile
+
+<p align="center">
+  <img src="docs/screenshots/landing-mobile-light.png" alt="Landing page mobile no tema claro" width="23%" />
+  <img src="docs/screenshots/landing-mobile-dark.png" alt="Landing page mobile no tema escuro" width="23%" />
+  <img src="docs/screenshots/bi-mobile-light.png" alt="Dashboard BI mobile no tema claro" width="23%" />
+  <img src="docs/screenshots/bi-mobile-dark.png" alt="Dashboard BI mobile no tema escuro" width="23%" />
+</p>
+
+---
+
 ## Quick start — Docker (recomendado)
 
 Pré-requisitos: Docker Desktop e internet no navegador (os CDNs do frontend usam SRI).
