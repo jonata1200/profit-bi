@@ -14,6 +14,8 @@ def test_public_pages_render(client):
     assert landing.headers["X-Content-Type-Options"] == "nosniff"
     assert 'integrity="sha384-' in landing.text
     assert "alpinejs@3.14.1" in landing.text
+    assert 'aria-label="Abrir menu"' in landing.text
+    assert "mobileOpen" in landing.text
     assert client.get("/login").status_code == 200
     assert client.get("/register").status_code == 200
     assert client.get("/terms").status_code == 200

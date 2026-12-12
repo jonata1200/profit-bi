@@ -5,7 +5,7 @@
 
 {% block body %}
 <div class="overflow-hidden bg-white">
-  <nav class="fixed inset-x-0 top-0 z-50 border-b border-slate-100 bg-white/85 backdrop-blur-xl">
+  <nav x-data="{ mobileOpen: false }" class="fixed inset-x-0 top-0 z-50 border-b border-slate-100 bg-white/85 backdrop-blur-xl">
     <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
       {{ logo() }}
       <div class="hidden items-center gap-8 md:flex">
@@ -15,11 +15,29 @@
         <a href="#faq" class="text-sm font-medium text-slate-500 transition hover:text-slate-900">FAQ</a>
       </div>
       <div class="flex items-center gap-2">
-        <a href="/login" class="rounded-lg px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900">Entrar</a>
-        <a href="/register" class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/20 transition hover:bg-indigo-700">
+        <a href="/login" class="hidden items-center rounded-lg px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 sm:inline-flex">Entrar</a>
+        <a href="/register" class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/20 transition hover:bg-indigo-700 sm:px-4">
           Começar grátis
           {{ icon('arrow-right', 'h-4 w-4') }}
         </a>
+        <button
+          @click="mobileOpen = !mobileOpen"
+          class="inline-flex rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 md:hidden"
+          :aria-expanded="mobileOpen"
+          aria-label="Abrir menu"
+        >
+          <i data-lucide="menu" x-show="!mobileOpen" class="h-5 w-5"></i>
+          <i data-lucide="x" x-show="mobileOpen" x-cloak class="h-5 w-5"></i>
+        </button>
+      </div>
+    </div>
+    <div x-show="mobileOpen" x-cloak class="border-t border-slate-100 bg-white px-4 pb-4 pt-2 shadow-lg md:hidden">
+      <div class="flex flex-col">
+        <a href="#problema" @click="mobileOpen = false" class="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">O problema</a>
+        <a href="#solucao" @click="mobileOpen = false" class="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">Solução</a>
+        <a href="#como-funciona" @click="mobileOpen = false" class="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">Como funciona</a>
+        <a href="#faq" @click="mobileOpen = false" class="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">FAQ</a>
+        <a href="/login" class="mt-1 rounded-lg border border-slate-200 px-3 py-2.5 text-center text-sm font-semibold text-slate-600 hover:bg-slate-50">Entrar</a>
       </div>
     </div>
   </nav>
